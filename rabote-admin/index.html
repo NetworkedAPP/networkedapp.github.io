@@ -5,86 +5,305 @@
 *{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
 header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:linear-gradient(90deg,#3b1d6e,#7a1f3d);border-bottom:2px solid var(--am)}
 header b{font-size:22px;letter-spacing:1px;color:var(--am)}header .u{margin-left:auto;color:var(--s);font-size:13px}
-.wrap{display:flex;min-height:calc(100vh - 60px)}nav{width:220px;background:var(--p);padding:14px 10px;border-right:1px solid var(--b)}
+.wrap{display:flex;min-height:calc(100vh - 60px)}nav{width:220px;background:var(--p);padding:14px 10px;border-right:1px solid var(--b);flex-shrink:0}
 nav a{display:block;padding:11px 14px;border-radius:10px;color:var(--s);text-decoration:none;margin-bottom:4px;cursor:pointer}
 nav a.on{background:var(--am);color:#2a1a00;font-weight:700}nav a:hover:not(.on){background:var(--p2);color:var(--t)}
-main{flex:1;padding:22px 26px;overflow:auto}h1{margin:0 0 4px;font-size:24px}.sub{color:var(--s);margin-bottom:18px}
+main{flex:1;padding:22px 26px;overflow:auto;min-width:0}h1{margin:0 0 4px;font-size:24px}.sub{color:var(--s);margin-bottom:18px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
 .k{background:var(--p);border:1px solid var(--b);border-radius:14px;padding:14px}.k small{color:var(--s)}.k div{font-size:28px;font-weight:800;margin-top:4px}
 .k.am div{color:var(--am)}.k.v div{color:var(--v)}.k.r div{color:var(--r)}
 .card{background:var(--p);border:1px solid var(--b);border-radius:14px;padding:16px;margin-bottom:16px}.card h3{margin:0 0 12px;font-size:17px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--b)}th{color:var(--s);font-weight:600;font-size:13px}
-.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}.oro{background:#5a4206;color:#ffd96a}.plata{background:#3d4757;color:#dfe7f2}.bronce{background:#5a3214;color:#f2b98a}
-.ok{background:#0f4d2c;color:#7ff0b0}.no{background:#5a1420;color:#ffb0b8}
-.btn{display:inline-block;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;color:#fff;background:var(--az)}.btn.am{background:var(--am);color:#2a1a00}.btn.r{background:var(--r)}.btn.g{background:var(--v)}.btn.s{background:var(--p2);color:var(--t);border:1px solid var(--b)}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.f{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}.f label{font-size:12px;color:var(--s)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--b);vertical-align:middle}th{color:var(--s);font-weight:600;font-size:13px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}.ok{background:#0f4d2c;color:#7ff0b0}.no{background:#5a1420;color:#ffb0b8}.pr{background:#5a4206;color:#ffd96a}
+.btn{display:inline-block;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;color:#fff;background:var(--az);font:inherit;font-weight:700}.btn.am{background:var(--am);color:#2a1a00}.btn.r{background:var(--r)}.btn.g{background:var(--v)}.btn.s{background:var(--p2);color:var(--t);border:1px solid var(--b)}.btn.mini{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.f{display:flex;flex-direction:column;gap:5px;min-width:140px;flex:1}.f label{font-size:12px;color:var(--s)}
 input,select{background:var(--f);border:1px solid var(--b);color:var(--t);border-radius:9px;padding:9px 10px;font:inherit}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.sec{display:none}.sec.on{display:block}
-.bar{height:120px;display:flex;align-items:end;gap:6px}.bar i{flex:1;background:linear-gradient(var(--am),#c0392b);border-radius:6px 6px 0 0}
-.code{font:700 22px monospace;color:var(--am);letter-spacing:2px}
-@media(max-width:800px){nav{display:none}.grid2{grid-template-columns:1fr}}
+.code{font:700 22px monospace;color:var(--am);letter-spacing:2px}.muted{color:var(--s)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f4d2c;color:#d8ffe9;padding:12px 20px;border-radius:12px;font-weight:700;display:none;z-index:9}
+#toast.err{background:#5a1420;color:#ffd6db}
+.pend{border:1px dashed var(--am);background:#2a2208;color:#ffe7a6;border-radius:12px;padding:12px 14px;margin-bottom:16px}
+@media(max-width:800px){nav{width:100%;display:flex;overflow-x:auto;padding:8px}nav a{white-space:nowrap;margin:0 4px 0 0}.wrap{flex-direction:column}.grid2{grid-template-columns:1fr}main{padding:16px}}
 </style></head><body>
-<header><b>RABOTE</b><span>Administración</span><span class="u" id="quien">Sin entrar</span><button class="btn s" id="salir" style="display:none;margin-left:10px">Salir</button></header>
+<header><b>RABOTE</b><span>Administración</span><span class="u" id="quien">Sin entrar</span><button class="btn s mini" id="salir" style="display:none">Salir</button></header>
 <div id="login" style="display:flex;min-height:calc(100vh - 60px);align-items:center;justify-content:center"><div class="card" style="max-width:460px;text-align:center;padding:34px">
 <h1>Panel de RABOTE</h1><p class="sub">Solo para el administrador del juego</p><button class="btn am" id="entrar" style="font-size:17px;padding:13px 26px">Entrar con Google</button><p id="msg" style="color:var(--r)"></p></div></div>
+<div id="noadmin" style="display:none;padding:40px;text-align:center"><div class="card" style="max-width:520px;margin:auto"><h3>Esta cuenta no es administradora</h3><p class="muted">Identificador: <span id="uid2" class="code" style="font-size:14px"></span></p></div></div>
 <div class="wrap" id="panel" style="display:none"><nav id="nav"></nav><main>
-<section class="sec on" id="s-resumen"><div class="card" id="uidcard" style="border-color:var(--am)"><h3>🔑 Tu identificador de administrador</h3><div class="code" id="uid" style="font-size:16px;word-break:break-all"></div><p class="sub" style="margin:8px 0 0">Cópialo y pégaselo a Claude para darte el control. <button class="btn s" id="copiar">Copiar</button> <span id="permiso"></span></p></div>
-<h1>Resumen</h1><div class="sub">Cómo va el juego hoy <span class="tag no">datos de ejemplo hasta conectar</span></div>
-<div class="kpis"><div class="k am"><small>Jugadores totales</small><div>612</div></div><div class="k v"><small>Jugaron hoy</small><div>148</div></div><div class="k"><small>Partidas hoy</small><div>1.930</div></div><div class="k am"><small>Con Pase Premium</small><div>37</div></div><div class="k v"><small>Ventas semana</small><div>$186.400</div></div><div class="k r"><small>Reembolsos por revisar</small><div>1</div></div></div>
-<div class="grid2"><div class="card"><h3>Jugadores por día (última semana)</h3><div class="bar"><i style="height:45%"></i><i style="height:52%"></i><i style="height:60%"></i><i style="height:58%"></i><i style="height:71%"></i><i style="height:88%"></i><i style="height:80%"></i></div></div>
-<div class="card"><h3>Ligas esta semana</h3><table><tr><th>Liga</th><th>Jugadores</th><th>Grupos</th></tr><tr><td><span class="tag oro">🥇 Oro</span></td><td>64</td><td>1</td></tr><tr><td><span class="tag plata">🥈 Plata</span></td><td>183</td><td>2</td></tr><tr><td><span class="tag bronce">🥉 Bronce</span></td><td>365</td><td>4</td></tr></table></div></div></section>
 
-<section class="sec" id="s-jugadores"><h1>Jugadores</h1><div class="sub">Busca por nombre o código de amigo</div>
-<div class="card"><div class="row"><div class="f"><label>Buscar</label><input value="Juliansito"></div><button class="btn">Buscar</button></div></div>
-<div class="card"><h3>Juliansito <span class="tag oro">🥇 Oro</span> <span class="tag ok">Pase Premium</span></h3>
-<table><tr><th>Nivel</th><th>Monedas</th><th>Tapas</th><th>Artículos</th><th>Torneos ganados</th><th>Última vez</th></tr><tr><td>27</td><td>18.450</td><td>64</td><td>41</td><td>3</td><td>hoy 6:12 p. m.</td></tr></table><br>
-<div class="row"><button class="btn g">Dar premio</button><button class="btn s">Ver artículos</button><button class="btn s">Ver compras</button><button class="btn r">Sacar de torneos (trampa)</button></div></div></section>
+<section class="sec on" id="s-resumen"><h1>Resumen</h1><div class="sub">Datos reales de Firebase · <a href="#" id="recargar" style="color:var(--am)">actualizar</a></div>
+<div class="kpis">
+<div class="k am"><small>Jugadores con perfil (1.0.21+)</small><div id="k-perfiles">…</div></div>
+<div class="k v"><small>En el Torneo Semanal</small><div id="k-semana">…</div></div>
+<div class="k v"><small>En el Torneo Diario hoy</small><div id="k-dia">…</div></div>
+<div class="k"><small>Torneos locales activos</small><div id="k-locales">…</div></div>
+<div class="k am"><small>Códigos de regalo</small><div id="k-codigos">…</div></div>
+<div class="k"><small>Semana / día del torneo</small><div id="k-ids" style="font-size:18px">…</div></div>
+</div>
+<div class="card"><h3>Top 5 del Torneo Semanal</h3><table id="top5"><tr><td class="muted">Cargando…</td></tr></table></div></section>
 
-<section class="sec" id="s-torneos"><h1>Torneos</h1><div class="sub">Semanal por ligas, Diario y Locales</div>
-<div class="card"><div class="row"><select><option>Semanal · 🥇 Oro · grupo 1</option><option>Semanal · 🥈 Plata · grupo 1</option><option>Diario · hoy</option></select><button class="btn s">Ver</button><button class="btn am">Entregar premios de la semana</button></div></div>
-<div class="card"><table><tr><th>#</th><th>Jugador</th><th>Puntos</th><th>Artículo</th><th></th></tr>
-<tr><td>🥇</td><td>Juliansito</td><td>18.450</td><td>Tejo Oro de Liga</td><td><button class="btn r">Quitar</button></td></tr>
-<tr><td>🥈</td><td>Leidy.caicedo</td><td>17.900</td><td>Tejo Dragón</td><td><button class="btn r">Quitar</button></td></tr>
-<tr><td>🥉</td><td>Cristian</td><td>16.200</td><td>Tejo Micrófono</td><td><button class="btn r">Quitar</button></td></tr></table></div>
-<div class="card"><h3>Crear torneo local o especial</h3><div class="row"><div class="f"><label>Nombre</label><input value="Torneo Navideño Momentum 68"></div><div class="f"><label>Juego</label><select><option>Rana</option><option>Bolirana</option><option>Tejo</option></select></div><div class="f"><label>Empieza</label><input type="datetime-local" value="2026-12-12T20:00"></div><div class="f"><label>Duración (min)</label><input value="60"></div><button class="btn g">Crear</button></div></div></section>
+<section class="sec" id="s-jugadores"><h1>Jugadores</h1><div class="sub">Busca por nombre (jugadores con la versión 1.0.21 o más nueva)</div>
+<div class="card"><div class="row"><div class="f"><label>Nombre o parte del nombre</label><input id="q" placeholder="Ej: Leidy"></div><button class="btn" id="buscar">Buscar</button></div></div>
+<div id="resultados"></div></section>
 
-<section class="sec" id="s-codigos"><h1>Códigos de regalo</h1><div class="sub">Para los lives, las redes y los ganadores</div>
-<div class="card"><div class="row"><div class="f"><label>Premio</label><select><option>Monedas</option><option>Artículo temporal (7 días)</option><option>Artículo permanente</option><option>Sin anuncios</option></select></div><div class="f"><label>Cantidad / artículo</label><input value="2000"></div><div class="f"><label>Cuántos lo pueden usar</label><input value="20"></div><div class="f"><label>Vence</label><input type="date" value="2026-12-12"></div><button class="btn am">Generar código</button></div><br>
-<div>Código listo: <span class="code">LIVE-NAVI-7K2</span> <button class="btn s">Copiar</button></div></div>
-<div class="card"><h3>Códigos activos</h3><table><tr><th>Código</th><th>Premio</th><th>Usados</th><th>Vence</th></tr><tr><td>LIVE-NAVI-7K2</td><td>2.000 monedas</td><td>3 / 20</td><td>12 dic</td></tr><tr><td>CAMPEON-LIVE</td><td>Tejo Campeón del Live · 7 días</td><td>1 / 1</td><td>12 dic</td></tr></table></div></section>
+<section class="sec" id="s-torneos"><h1>Torneos</h1><div class="sub">Semanal, Diario y Locales · puedes quitar a un tramposo de la tabla</div>
+<div class="card"><div class="row"><div class="f"><label>Tabla</label><select id="tab-tipo"><option value="semana">Torneo Semanal</option><option value="dia">Torneo Diario</option></select></div>
+<div class="f"><label>Cuál</label><select id="tab-cual"></select></div><button class="btn s" id="ver-tabla">Ver</button></div></div>
+<div class="card"><h3 id="tabla-titulo">Tabla</h3><table id="tabla"></table></div>
+<div class="card"><h3>Torneos locales</h3><table id="locales"></table></div>
+<div class="card"><h3>Crear torneo local o especial</h3>
+<div class="row"><div class="f"><label>Código (4 a 15 letras o números, sin espacios)</label><input id="l-cod" placeholder="navidad68"></div><div class="f"><label>Nombre</label><input id="l-n" placeholder="Torneo Navideño"></div><div class="f"><label>Juego</label><select id="l-j"><option value="rana">Rana</option><option value="bolirana">Bolirana</option><option value="tejo">Tejo</option></select></div></div><br>
+<div class="row"><div class="f"><label>Empieza</label><input type="datetime-local" id="l-ini"></div><div class="f"><label>Duración (minutos)</label><input id="l-dur" value="60"></div><div class="f"><label>Intentos por jugador (0 = sin límite)</label><input id="l-int" value="3"></div><div class="f"><label>Tiros</label><select id="l-tir"><option>10</option><option selected>20</option><option>30</option></select></div></div><br>
+<div class="row"><div class="f"><label>Premio (texto)</label><input id="l-pre" placeholder="Una cerveza / 2.000 monedas"></div><div class="f"><label>Tipo</label><select id="l-tipo"><option value="vivo">En vivo (desde cualquier lugar)</option><option value="local">En un negocio</option></select></div><div class="f"><label>Negocio (opcional)</label><input id="l-neg"></div><button class="btn g" id="crear-local">Crear torneo</button></div></div></section>
 
-<section class="sec" id="s-lives"><h1>Lives y avisos</h1><div class="sub">Lo que ven los jugadores al abrir el juego (sin actualizar)</div>
-<div class="card"><h3>Programar un live</h3><div class="row"><div class="f"><label>Título</label><input value="Torneo en vivo de Tejo"></div><div class="f"><label>Fecha y hora</label><input type="datetime-local" value="2026-12-05T20:00"></div><div class="f"><label>Enlace</label><input value="tiktok.com/@rabote​play/live"></div><button class="btn r">🔴 Programar</button></div></div>
-<div class="card"><h3>Aviso al abrir el juego</h3><div class="row"><div class="f"><label>Tipo</label><select><option>Canal de WhatsApp</option><option>Novedad</option><option>Actualizar</option></select></div><div class="f"><label>Texto</label><input value="¡Únete al canal de RABOTE y entérate primero!"></div><div class="f"><label>Hasta</label><input type="date" value="2026-12-31"></div><button class="btn g">Publicar</button></div></div></section>
+<section class="sec" id="s-codigos"><h1>Códigos de regalo</h1><div class="sub">Funcionan ya en el juego: el jugador los escribe en Perfil › Códigos</div>
+<div class="card"><h3>Crear código</h3><div class="row">
+<div class="f"><label>Código (letras y números)</label><input id="c-cod" placeholder="Se genera solo si lo dejas vacío"></div>
+<div class="f"><label>Monedas</label><input id="c-mon" type="number" value="1000" min="0" max="50000"></div>
+<div class="f"><label>Tapas</label><input id="c-tap" type="number" value="0" min="0" max="500"></div></div><br>
+<div class="row"><div class="f" style="flex:2"><label>Artículo (opcional)</label><select id="c-item"><option value="">— ninguno —</option></select></div>
+<div class="f"><label>Extras</label><select id="c-extra"><option value="">— ninguno —</option><option value="sin_anuncios">Sin anuncios</option><option value="pase">Pase premium</option></select></div></div><br>
+<div class="row"><div class="f"><label>Cuántos lo pueden usar (0 = ilimitado)</label><input id="c-max" type="number" value="20" min="0"></div>
+<div class="f"><label>Vence (incluido ese día)</label><input id="c-vence" type="date"></div><button class="btn am" id="crear-codigo">Generar código</button></div>
+<div id="codigo-listo" style="margin-top:14px"></div></div>
+<div class="card"><h3>Códigos</h3><table id="codigos"></table></div></section>
 
-<section class="sec" id="s-compras"><h1>Compras y reembolsos</h1><div class="sub">Cada compra queda con su número de orden y su jugador</div>
-<div class="card"><div class="row"><button class="btn am">🔍 Revisar reembolsos en Google Play</button><span style="color:var(--s)">Última revisión: hace 3 días</span></div></div>
-<div class="card"><table><tr><th>Fecha</th><th>Jugador</th><th>Compra</th><th>Valor</th><th>Estado</th><th></th></tr>
-<tr><td>28 nov</td><td>Leidy.caicedo</td><td>Pase de batalla</td><td>$9.900</td><td><span class="tag ok">Pagada</span></td><td></td></tr>
-<tr><td>27 nov</td><td>Jugador4821</td><td>150 tapas</td><td>$10.000</td><td><span class="tag no">Reembolsada</span></td><td><button class="btn r">Quitar lo comprado</button></td></tr></table></div></section>
-</main></div>
+<section class="sec" id="s-lives"><h1>Lives y avisos</h1><div class="sub">Lo que ven los jugadores al abrir el juego, sin actualizar</div>
+<div class="pend">⏳ El juego empieza a leer esto desde la versión <b>1.0.23</b>. Ya puedes dejarlo programado.</div>
+<div class="card"><h3>🔴 Programar un live</h3><div class="row"><div class="f"><label>Título</label><input id="v-t" placeholder="Torneo en vivo de Tejo"></div><div class="f"><label>Empieza</label><input type="datetime-local" id="v-ini"></div><div class="f"><label>Dura (min)</label><input id="v-dur" value="90"></div><div class="f" style="flex:2"><label>Enlace</label><input id="v-url" placeholder="https://www.tiktok.com/@rabote_play/live"></div><button class="btn r" id="guardar-live">Programar</button></div>
+<div id="live-actual" class="muted" style="margin-top:10px"></div></div>
+<div class="card"><h3>📣 Aviso al abrir el juego</h3><div class="row"><div class="f"><label>Título</label><input id="a-t" placeholder="¡Únete al canal de RABOTE!"></div><div class="f" style="flex:2"><label>Texto</label><input id="a-x" placeholder="Entérate primero de torneos, lives y regalos"></div></div><br>
+<div class="row"><div class="f"><label>Botón (texto)</label><input id="a-b" placeholder="Unirme"></div><div class="f" style="flex:2"><label>Enlace del botón</label><input id="a-u" placeholder="https://whatsapp.com/channel/0029VbEVGPJ1Hsq6GUITZk2h"></div><div class="f"><label>Desde</label><input type="date" id="a-d"></div><div class="f"><label>Hasta</label><input type="date" id="a-h"></div><button class="btn g" id="guardar-aviso">Publicar</button></div>
+<div id="aviso-actual" class="muted" style="margin-top:10px"></div></div>
+<div class="card"><h3>🎮 Modos del juego</h3><div class="row" id="modos"></div></div></section>
+
+<section class="sec" id="s-compras"><h1>Compras y reembolsos</h1><div class="sub">Cada compra queda con su jugador y su número de orden</div>
+<div class="pend">⏳ El juego empieza a registrar las compras desde la versión <b>1.0.23</b>. Las compras anteriores solo están en Play Console.</div>
+<div class="card"><table id="compras"><tr><td class="muted">Todavía no hay compras registradas.</td></tr></table></div></section>
+</main></div><div id="toast"></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-const app = initializeApp({apiKey:"AIzaSyBYf_Zwa7cFEjJ6Js_dKg7ljRKu5HRKf_Y",authDomain:"rabote-b09a0.firebaseapp.com",databaseURL:"https://rabote-b09a0-default-rtdb.firebaseio.com",projectId:"rabote-b09a0",storageBucket:"rabote-b09a0.firebasestorage.app",messagingSenderId:"26749093760",appId:"1:26749093760:web:bff04b690e2512b4c6e365"});
-const auth = getAuth(app), db = getDatabase(app);
-document.getElementById('entrar').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => document.getElementById('msg').textContent = 'No se pudo entrar: ' + e.code);
-document.getElementById('salir').onclick = () => signOut(auth);
-document.getElementById('copiar').onclick = () => navigator.clipboard.writeText(auth.currentUser.uid);
+const DB = "https://rabote-b09a0-default-rtdb.firebaseio.com";
+const app = initializeApp({apiKey:"AIzaSyBYf_Zwa7cFEjJ6Js_dKg7ljRKu5HRKf_Y",authDomain:"rabote-b09a0.firebaseapp.com",databaseURL:DB,projectId:"rabote-b09a0",storageBucket:"rabote-b09a0.firebasestorage.app",messagingSenderId:"26749093760",appId:"1:26749093760:web:bff04b690e2512b4c6e365"});
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const miles = n => Number(n || 0).toLocaleString("es-CO");
+function toast(t, err) { const e = $("toast"); e.textContent = t; e.className = err ? "err" : ""; e.style.display = "block"; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = "none", 3500); }
+
+// --- REST con el token (shallow = solo cuenta, gasta muy pocos datos)
+async function api(path, opt = {}, q = "") {
+  const tk = await auth.currentUser.getIdToken();
+  const r = await fetch(`${DB}/${path}.json?auth=${tk}${q}`, opt);
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+  return r.json();
+}
+const leer = (p) => api(p);
+const contar = async (p) => { const v = await api(p, {}, "&shallow=true"); return v && typeof v === "object" ? Object.keys(v).length : 0; };
+const escribir = (p, v) => api(p, {method: "PUT", body: JSON.stringify(v)});
+const borrar = (p) => api(p, {method: "DELETE"});
+
+// --- las fechas del juego (Colombia, UTC-5)
+const ahoraCol = () => Date.now() / 1000 - 5 * 3600;
+const semana = (desplaza = 0) => Math.floor((ahoraCol() - 4 * 86400) / 604800) + desplaza;
+const diaId = (desplaza = 0) => { const d = new Date((ahoraCol() + desplaza * 86400) * 1000); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+const lunesDe = s => { const d = new Date((s * 604800 + 4 * 86400) * 1000); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
+const JUEGOS = ["rana", "bolirana", "tejo"];
+const nombreJuego = j => ({rana: "Rana", bolirana: "Bolirana", tejo: "Tejo"})[j] || j;
+const ordenar = l => l.sort((a, b) => (b.p - a.p) || (a.t - b.t));
+const fmtT = ms => `${(ms / 1000).toFixed(1)} s`;
+
+// --- menú
+const S = [["resumen","📊 Resumen"],["jugadores","👤 Jugadores"],["torneos","🏆 Torneos"],["codigos","🎁 Códigos"],["lives","🔴 Lives y avisos"],["compras","💳 Compras"]];
+S.forEach(([k, t], i) => { const a = document.createElement("a"); a.textContent = t; if (!i) a.className = "on"; a.onclick = () => ver(k, a); $("nav").appendChild(a); });
+const cargados = {};
+function ver(k, a) {
+  document.querySelectorAll(".sec").forEach(s => s.classList.toggle("on", s.id == "s-" + k));
+  document.querySelectorAll("nav a").forEach(x => x.classList.toggle("on", x == a));
+  if (!cargados[k]) { cargados[k] = true; ({torneos: cargarTorneos, codigos: cargarCodigos, lives: cargarConfig})[k]?.(); }
+}
+
+// --- entrar
+$("entrar").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("msg").textContent = "No se pudo entrar: " + e.code);
+$("salir").onclick = () => signOut(auth);
 onAuthStateChanged(auth, async u => {
-  document.getElementById('login').style.display = u ? 'none' : 'flex';
-  document.getElementById('panel').style.display = u ? 'flex' : 'none';
-  document.getElementById('salir').style.display = u ? 'inline-block' : 'none';
-  document.getElementById('quien').textContent = u ? (u.displayName || u.email) : 'Sin entrar';
+  $("login").style.display = u ? "none" : "flex";
+  $("salir").style.display = u ? "inline-block" : "none";
+  $("quien").textContent = u ? (u.displayName || u.email) : "Sin entrar";
+  $("panel").style.display = "none"; $("noadmin").style.display = "none";
   if (!u) return;
-  document.getElementById('uid').textContent = u.uid;
-  try { await get(ref(db, 'admin_prueba')); document.getElementById('permiso').innerHTML = '<span class="tag ok">✅ Eres administrador</span>'; }
-  catch (e) { document.getElementById('permiso').innerHTML = '<span class="tag no">Todavía sin permisos</span>'; }
+  try { await api("admin_prueba"); } catch (e) { $("uid2").textContent = u.uid; $("noadmin").style.display = "block"; return; }
+  $("panel").style.display = "flex";
+  cargarResumen();
 });
-</script><script>
-const S=[["resumen","📊 Resumen"],["jugadores","👤 Jugadores"],["torneos","🏆 Torneos y ligas"],["codigos","🎁 Códigos"],["lives","🔴 Lives y avisos"],["compras","💳 Compras"]];
-const n=document.getElementById('nav');S.forEach(([k,t],i)=>{const a=document.createElement('a');a.textContent=t;if(!i)a.className='on';a.onclick=()=>ver(k,a);n.appendChild(a)});
-function ver(k,a){document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id=='s-'+k));document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x==a))}
-const q=location.hash.slice(1);if(q){const i=S.findIndex(s=>s[0]==q);if(i>=0)ver(q,n.children[i])}
+
+// ======================= RESUMEN
+async function cargarResumen() {
+  const s = semana(), d = diaId();
+  $("k-ids").textContent = `Semana del ${lunesDe(s)} · ${nombreJuego(JUEGOS[((s % 3) + 3) % 3])}`;
+  const tareas = [
+    contar("perfiles").then(n => $("k-perfiles").textContent = miles(n)),
+    contar("torneos/" + s).then(n => $("k-semana").textContent = miles(n)),
+    contar("retos/" + d).then(n => $("k-dia").textContent = miles(n)),
+    contar("codigos").then(n => $("k-codigos").textContent = miles(n)),
+    leer("locales").then(v => { const a = Date.now(); $("k-locales").textContent = Object.values(v || {}).filter(t => t && t.ini <= a && t.fin > a).length; }),
+    leer("torneos/" + s).then(v => {
+      const l = ordenar(Object.entries(v || {}).map(([uid, x]) => ({uid, ...x}))).slice(0, 5);
+      $("top5").innerHTML = l.length ? "<tr><th>#</th><th>Jugador</th><th>Puntos</th><th>Tiempo</th></tr>" + l.map((x, i) => `<tr><td>${["🥇","🥈","🥉"][i] || i + 1}</td><td>${esc(x.n)}</td><td>${miles(x.p)}</td><td>${fmtT(x.t)}</td></tr>`).join("") : "<tr><td class='muted'>Nadie ha jugado esta semana todavía</td></tr>";
+    })];
+  await Promise.allSettled(tareas);
+}
+$("recargar").onclick = e => { e.preventDefault(); cargarResumen(); };
+
+// ======================= JUGADORES
+let perfiles = null;
+async function buscar() {
+  const q = $("q").value.trim().toLowerCase();
+  if (!q) return;
+  $("buscar").disabled = true;
+  try {
+    if (!perfiles) perfiles = await leer("perfiles") || {};
+    const l = Object.entries(perfiles).filter(([, p]) => String(p.n || "").toLowerCase().includes(q)).slice(0, 20);
+    $("resultados").innerHTML = l.length ? l.map(([uid, p]) => fichaJugador(uid, p)).join("") : "<div class='card muted'>No se encontró a nadie con ese nombre.</div>";
+  } catch (e) { toast("No se pudo buscar: " + e.message, true); }
+  $("buscar").disabled = false;
+}
+function fichaJugador(uid, p) {
+  const st = p.st || {};
+  const col = p.col || {};
+  const art = ["rana", "bolirana", "tejo"].map(j => col[j] ? `${nombreJuego(j)}: ${col[j].n}/${col[j].t}` : "").filter(Boolean).join(" · ");
+  const vio = p.u ? new Date(p.u).toLocaleString("es-CO", {dateStyle: "medium", timeStyle: "short"}) : "—";
+  return `<div class="card"><h3>${esc(p.n)} ${p.pp ? '<span class="tag pr">★ Pase Premium</span>' : '<span class="tag no">Pase gratis</span>'}</h3>
+  <table><tr><th>Nivel</th><th>Pase</th><th>Partidas</th><th>Victorias</th><th>Torneos ganados</th><th>Código de amigo</th><th>Última vez</th></tr>
+  <tr><td>${p.lv ?? "—"}</td><td>${p.pn ?? 0}/${p.pt ?? "?"} · ${p.so === "ios" ? "iPhone" : "Android"}</td><td>${miles(st.partidas)}</td><td>${miles(st.ganadas)}</td><td>${miles(st.torneos_campeon)}</td><td>${esc(p.cod || "—")}</td><td>${vio}</td></tr></table>
+  <p class="muted" style="margin:10px 0 0">${art ? "Artículos — " + esc(art) : "Colección: sale cuando actualice a la 1.0.23"}<br><span style="font-size:12px">Identificador: ${esc(uid)}</span></p></div>`;
+}
+$("buscar").onclick = buscar; $("q").onkeydown = e => { if (e.key === "Enter") buscar(); };
+
+// ======================= TORNEOS
+function opcionesTabla() {
+  const t = $("tab-tipo").value, sel = $("tab-cual"); sel.innerHTML = "";
+  for (let i = 0; i < 8; i++) {
+    const o = document.createElement("option");
+    if (t == "semana") { const s = semana(-i); o.value = s; o.textContent = (i ? `Semana del ${lunesDe(s)}` : `Esta semana (${lunesDe(s)})`) + ` · ${nombreJuego(JUEGOS[((s % 3) + 3) % 3])}`; }
+    else { const d = diaId(-i); o.value = d; o.textContent = i ? `${d % 100}/${Math.floor(d / 100) % 100}` : "Hoy"; }
+    sel.appendChild(o);
+  }
+}
+$("tab-tipo").onchange = () => { opcionesTabla(); verTabla(); };
+async function verTabla() {
+  const t = $("tab-tipo").value, id = $("tab-cual").value, base = (t == "semana" ? "torneos/" : "retos/") + id;
+  $("tabla-titulo").textContent = $("tab-cual").selectedOptions[0]?.textContent || "";
+  $("tabla").innerHTML = "<tr><td class='muted'>Cargando…</td></tr>";
+  try {
+    const l = ordenar(Object.entries(await leer(base) || {}).map(([uid, x]) => ({uid, ...x})));
+    $("tabla").innerHTML = l.length ? "<tr><th>#</th><th>Jugador</th><th>Puntos</th><th>Tiempo</th><th></th></tr>" + l.map((x, i) =>
+      `<tr><td>${["🥇","🥈","🥉"][i] || i + 1}</td><td>${esc(x.n)}</td><td>${miles(x.p)}</td><td>${fmtT(x.t)}</td><td><button class="btn r mini" data-quitar="${base}/${esc(x.uid)}" data-n="${esc(x.n)}">Quitar</button></td></tr>`).join("") : "<tr><td class='muted'>Nadie jugó.</td></tr>";
+  } catch (e) { $("tabla").innerHTML = `<tr><td class='muted'>No se pudo cargar: ${esc(e.message)}</td></tr>`; }
+}
+$("ver-tabla").onclick = verTabla;
+$("tabla").onclick = async e => {
+  const b = e.target.closest("[data-quitar]"); if (!b) return;
+  if (!confirm(`¿Quitar a ${b.dataset.n} de esta tabla? (Por ejemplo, si hizo trampa)`)) return;
+  try { await borrar(b.dataset.quitar); toast("Quitado de la tabla"); verTabla(); } catch (er) { toast("No se pudo: " + er.message, true); }
+};
+async function cargarLocales() {
+  try {
+    const v = await leer("locales") || {}, a = Date.now();
+    const l = Object.entries(v).filter(([, t]) => t && t.fin > a - 7 * 86400000).sort((x, y) => y[1].ini - x[1].ini);
+    const est = t => t.ini > a ? '<span class="tag pr">Próximo</span>' : t.fin > a ? '<span class="tag ok">En juego</span>' : '<span class="tag no">Terminó</span>';
+    $("locales").innerHTML = l.length ? "<tr><th>Código</th><th>Nombre</th><th>Juego</th><th>Empieza</th><th>Estado</th><th></th></tr>" + l.map(([c, t]) =>
+      `<tr><td>${esc(t.cd || c)}</td><td>${esc(t.n)}</td><td>${nombreJuego(t.j)}</td><td>${new Date(t.ini).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"})}</td><td>${est(t)}</td><td>${t.fin > a ? `<button class="btn r mini" data-cerrar="${esc(c)}">Terminar ya</button>` : ""}</td></tr>`).join("") : "<tr><td class='muted'>No hay torneos locales en los últimos 7 días.</td></tr>";
+  } catch (e) { $("locales").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
+}
+$("locales").onclick = async e => {
+  const b = e.target.closest("[data-cerrar]"); if (!b) return;
+  if (!confirm("¿Terminar este torneo ahora?")) return;
+  try { await escribir(`locales/${b.dataset.cerrar}/fin`, Date.now()); toast("Torneo terminado"); cargarLocales(); } catch (er) { toast("No se pudo: " + er.message, true); }
+};
+$("crear-local").onclick = async () => {
+  const cd = $("l-cod").value.trim(), c = cd.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const ini = new Date($("l-ini").value).getTime(), dur = parseInt($("l-dur").value) || 60;
+  if (c.length < 4 || c.length > 15) return toast("El código debe tener de 4 a 15 letras o números", true);
+  if (!$("l-n").value.trim()) return toast("Ponle un nombre al torneo", true);
+  if (!ini) return toast("Elige cuándo empieza", true);
+  const t = {n: $("l-n").value.trim().slice(0, 40), b: "", pat: "", j: $("l-j").value, ini, fin: ini + dur * 60000, int: Math.max(0, Math.min(50, parseInt($("l-int").value) || 0)), tir: parseInt($("l-tir").value), mesas: 0,
+    tipo: $("l-tipo").value, pre: ($("l-pre").value.trim() || "Premio sorpresa").slice(0, 40), ins: "Gratis", org: auth.currentUser.uid, neg: $("l-neg").value.trim().slice(0, 40), dir: "", hor: "", red: "", cd: cd.slice(0, 15)};
+  try {
+    const ya = await leer("locales/" + c);
+    if (ya && ya.fin > Date.now() - 2592000000 && !confirm("Ya existe un torneo con ese código. ¿Reemplazarlo?")) return;
+    await escribir("locales/" + c, t); toast("¡Torneo creado! Los jugadores lo ven en Torneos › Locales"); cargarLocales();
+  } catch (e) { toast("No se pudo crear: " + e.message, true); }
+};
+function cargarTorneos() { opcionesTabla(); verTabla(); cargarLocales(); const d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0); $("l-ini").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+
+// ======================= CÓDIGOS
+let articulos = [];
+fetch("articulos.json").then(r => r.json()).then(l => {
+  articulos = l; const tipos = {argolla: "Argollas", bola: "Bolas", tejo: "Tejos", estela: "Estelas", pista: "Pistas", marco: "Marcos", titulo: "Títulos", pieza: "Personaje", mesa_rana: "Mesas de Rana", mesa_bolirana: "Mesas de Bolirana"};
+  const grupos = {}; l.forEach(a => (grupos[a.t] = grupos[a.t] || []).push(a));
+  Object.entries(grupos).forEach(([t, g]) => { const og = document.createElement("optgroup"); og.label = tipos[t] || t; g.forEach(a => { const o = document.createElement("option"); o.value = a.id; o.textContent = a.n; og.appendChild(o); }); $("c-item").appendChild(og); });
+});
+const nombreArt = id => (articulos.find(a => a.id == id) || {}).n || id;
+const codigoAzar = () => { const L = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "RB"; for (let i = 0; i < 6; i++) s += L[Math.floor(Math.random() * L.length)]; return s; };
+$("crear-codigo").onclick = async () => {
+  let c = $("c-cod").value.toUpperCase().replace(/[^A-Z0-9]/g, "") || codigoAzar();
+  if (c.length < 4 || c.length > 16) return toast("El código debe tener de 4 a 16 letras o números", true);
+  const d = {monedas: Math.max(0, Math.min(50000, parseInt($("c-mon").value) || 0)), tapas: Math.max(0, Math.min(500, parseInt($("c-tap").value) || 0)), max: Math.max(0, parseInt($("c-max").value) || 0), creado: Date.now()};
+  if ($("c-item").value) d.item = $("c-item").value;
+  if ($("c-extra").value) d[$("c-extra").value] = true;
+  if ($("c-vence").value) d.vence = $("c-vence").value;
+  if (!d.monedas && !d.tapas && !d.item && !$("c-extra").value) return toast("El código no regala nada todavía", true);
+  try {
+    if (await leer("codigos/" + c)) return toast("Ese código ya existe, escribe otro", true);
+    await escribir("codigos/" + c, d);
+    $("codigo-listo").innerHTML = `Código listo: <span class="code">${c}</span> <button class="btn s mini" id="copiar-cod">Copiar</button>`;
+    $("copiar-cod").onclick = () => { navigator.clipboard.writeText(c); toast("Copiado"); };
+    $("c-cod").value = ""; cargarCodigos();
+  } catch (e) { toast("No se pudo crear: " + e.message, true); }
+};
+async function cargarCodigos() {
+  try {
+    const v = await leer("codigos") || {};
+    const l = Object.entries(v).sort((a, b) => (b[1].creado || 0) - (a[1].creado || 0));
+    const usados = await Promise.all(l.map(([c]) => contar("canjes/" + c).catch(() => 0)));
+    const premio = d => [d.monedas ? miles(d.monedas) + " monedas" : "", d.tapas ? d.tapas + " tapas" : "", d.item ? nombreArt(d.item) : "", d.sin_anuncios ? "Sin anuncios" : "", d.pase ? "Pase premium" : ""].filter(Boolean).join(" + ");
+    $("codigos").innerHTML = l.length ? "<tr><th>Código</th><th>Premio</th><th>Usados</th><th>Vence</th><th></th></tr>" + l.map(([c, d], i) =>
+      `<tr><td><b>${esc(c)}</b></td><td>${esc(premio(d))}</td><td>${usados[i]}${d.max ? " / " + d.max : ""}</td><td>${esc(d.vence || "—")}</td><td><button class="btn r mini" data-borrar="${esc(c)}">Borrar</button></td></tr>`).join("") : "<tr><td class='muted'>No hay códigos.</td></tr>";
+  } catch (e) { $("codigos").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
+}
+$("codigos").onclick = async e => {
+  const b = e.target.closest("[data-borrar]"); if (!b) return;
+  if (!confirm(`¿Borrar el código ${b.dataset.borrar}? Ya nadie más podrá usarlo.`)) return;
+  try { await borrar("codigos/" + b.dataset.borrar); toast("Código borrado"); cargarCodigos(); } catch (er) { toast("No se pudo: " + er.message, true); }
+};
+
+// ======================= LIVES, AVISOS Y MODOS (config/)
+const MODOS = [["ranked", "Ranked (multijugador por rango)"], ["retas", "Retas del barrio"], ["torneo_diario", "Torneo Diario"], ["ligas", "Ligas del Torneo Semanal"], ["doble_monedas", "Doble monedas"]];
+async function cargarConfig() {
+  try {
+    const c = await leer("config") || {};
+    const lv = c.live || {};
+    $("live-actual").innerHTML = lv.ini ? `Programado: <b>${esc(lv.t)}</b> · ${new Date(lv.ini).toLocaleString("es-CO", {dateStyle: "medium", timeStyle: "short"})} <button class="btn r mini" id="quitar-live">Quitar</button>` : "No hay live programado.";
+    if ($("quitar-live")) $("quitar-live").onclick = async () => { await borrar("config/live"); toast("Live quitado"); cargarConfig(); };
+    const av = c.aviso || {};
+    $("aviso-actual").innerHTML = av.t ? `Publicado: <b>${esc(av.t)}</b> (${esc(av.d || "")} a ${esc(av.h || "")}) <button class="btn r mini" id="quitar-aviso">Quitar</button>` : "No hay aviso publicado.";
+    if ($("quitar-aviso")) $("quitar-aviso").onclick = async () => { await borrar("config/aviso"); toast("Aviso quitado"); cargarConfig(); };
+    const m = c.modos || {};
+    $("modos").innerHTML = MODOS.map(([k, n]) => `<label class="card" style="margin:0;flex:1;min-width:220px;cursor:pointer"><input type="checkbox" data-modo="${k}" ${m[k] ? "checked" : ""}> ${n}</label>`).join("");
+  } catch (e) { toast("No se pudo leer la configuración: " + e.message, true); }
+}
+$("modos").onchange = async e => { const k = e.target.dataset.modo; if (!k) return; try { await escribir("config/modos/" + k, e.target.checked); toast(e.target.checked ? "Encendido" : "Apagado"); } catch (er) { toast(er.message, true); } };
+$("guardar-live").onclick = async () => {
+  const ini = new Date($("v-ini").value).getTime();
+  if (!$("v-t").value.trim() || !ini) return toast("Pon el título y la hora del live", true);
+  try { await escribir("config/live", {t: $("v-t").value.trim().slice(0, 60), ini, fin: ini + (parseInt($("v-dur").value) || 90) * 60000, url: $("v-url").value.trim()}); toast("Live programado"); cargarConfig(); } catch (e) { toast(e.message, true); }
+};
+$("guardar-aviso").onclick = async () => {
+  if (!$("a-t").value.trim()) return toast("Ponle un título al aviso", true);
+  try { await escribir("config/aviso", {id: Date.now(), t: $("a-t").value.trim().slice(0, 60), x: $("a-x").value.trim().slice(0, 200), b: $("a-b").value.trim().slice(0, 20), u: $("a-u").value.trim(), d: $("a-d").value, h: $("a-h").value}); toast("Aviso publicado"); cargarConfig(); } catch (e) { toast(e.message, true); }
+};
 </script></body></html>
