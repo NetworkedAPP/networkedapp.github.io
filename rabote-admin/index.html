@@ -23,6 +23,15 @@ input,select{background:var(--f);border:1px solid var(--b);color:var(--t);border
 .barras{display:flex;align-items:end;gap:6px;height:150px;padding-top:18px}.barras div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;font-size:11px;color:var(--s)}
 .barras i{display:block;width:100%;background:linear-gradient(var(--am),#c0392b);border-radius:6px 6px 0 0;min-height:2px}.barras b{color:var(--t);font-size:12px;margin-bottom:3px}
 .mini-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.mini-k div{background:var(--p2);border-radius:10px;padding:10px}.mini-k small{color:var(--s);display:block}.mini-k b{font-size:22px}
+.modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.modo{background:var(--p2);border:2px solid var(--b);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:flex-start;transition:border-color .2s}
+.modo.on{border-color:var(--v);background:linear-gradient(135deg,#123a2a,var(--p2))}
+.modo .ico{font-size:34px;line-height:1}.modo .tx{flex:1}.modo h4{margin:0 0 4px;font-size:17px}.modo p{margin:0;color:var(--s);font-size:13px}
+.modo .est{font-size:12px;font-weight:800;margin-top:8px;display:inline-block;padding:3px 10px;border-radius:99px}
+.modo.on .est{background:#0f4d2c;color:#7ff0b0}.modo:not(.on) .est{background:#3a2c4f;color:#cbbfe8}
+.sw{position:relative;width:58px;height:32px;flex-shrink:0;cursor:pointer}.sw input{display:none}
+.sw span{position:absolute;inset:0;background:#4a3d66;border-radius:99px;transition:.2s}.sw span:before{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--v)}.sw input:checked+span:before{transform:translateX(26px)}
 .code{font:700 22px monospace;color:var(--am);letter-spacing:2px}.muted{color:var(--s)}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f4d2c;color:#d8ffe9;padding:12px 20px;border-radius:12px;font-weight:700;display:none;z-index:9}
 #toast.err{background:#5a1420;color:#ffd6db}
@@ -86,7 +95,9 @@ input,select{background:var(--f);border:1px solid var(--b);color:var(--t);border
 <div class="card"><h3>📣 Aviso al abrir el juego</h3><div class="row"><div class="f"><label>Título</label><input id="a-t" placeholder="¡Únete al canal de RABOTE!"></div><div class="f" style="flex:2"><label>Texto</label><input id="a-x" placeholder="Entérate primero de torneos, lives y regalos"></div></div><br>
 <div class="row"><div class="f"><label>Botón (texto)</label><input id="a-b" placeholder="Unirme"></div><div class="f" style="flex:2"><label>Enlace del botón</label><input id="a-u" placeholder="https://whatsapp.com/channel/0029VbEVGPJ1Hsq6GUITZk2h"></div><div class="f"><label>Desde</label><input type="date" id="a-d"></div><div class="f"><label>Hasta</label><input type="date" id="a-h"></div><button class="btn g" id="guardar-aviso">Publicar</button></div>
 <div id="aviso-actual" class="muted" style="margin-top:10px"></div></div>
-<div class="card"><h3>🎮 Modos del juego</h3><div class="row" id="modos"></div></div></section>
+<div class="card"><h3>🎮 Interruptores del juego</h3>
+<p class="muted" style="margin:-4px 0 14px">Prende o apaga partes del juego para <b>todos los jugadores</b> al instante, sin actualizar. Toca el interruptor y confirma.</p>
+<div class="modos" id="modos"></div></div></section>
 
 <section class="sec" id="s-compras"><h1>Compras y reembolsos</h1><div class="sub">Cada compra queda con su jugador y su número de orden</div>
 <div class="pend">⏳ El juego empieza a registrar las compras desde la versión <b>1.0.23</b>. Las compras anteriores solo están en Play Console.</div>
@@ -329,10 +340,13 @@ $("codigos").onclick = async e => {
 };
 
 // ======================= LIVES, AVISOS Y MODOS (config/)
-// [clave, nombre, encendido si nunca se ha tocado (lo que hace el juego hoy), explicación]
-const MODOS = [["ranked", "Ranked", false, "Partidas por rango. Apagado: el botón dice «Próximamente»."], ["retas", "Retas del barrio", true, "Apagado: se esconden las Retas."],
-  ["torneo_diario", "Torneo Diario", true, "Apagado: se esconde el Torneo Diario."], ["ligas", "Ligas del Torneo Semanal", false, "Encendido: el Semanal se juega por ligas y grupos de 50."],
-  ["doble_monedas", "Doble monedas", false, "Encendido: todas las partidas dan el doble de monedas."]];
+// [clave, ícono, nombre, encendido si nunca se ha tocado (lo que hace el juego hoy), qué pasa encendido, qué pasa apagado]
+const MODOS = [
+  ["ranked", "🏆", "Ranked", false, "Se puede jugar partidas por rango (ELO).", "El botón Ranked dice «Próximamente»."],
+  ["retas", "🥊", "Retas del barrio", true, "Los jugadores pueden jugar las Retas.", "Las Retas no aparecen."],
+  ["torneo_diario", "📅", "Torneo Diario", true, "Hay Torneo Diario con su tabla.", "El Torneo Diario no aparece."],
+  ["ligas", "🥇", "Ligas del Torneo Semanal", false, "El Semanal se juega por ligas (Bronce a Leyenda) en grupos de 50.", "El Semanal es una sola tabla para todos (como hoy)."],
+  ["doble_monedas", "💰", "Doble monedas", false, "Todas las partidas dan el doble de monedas. Ideal para un fin de semana especial.", "Las partidas dan las monedas normales."]];
 async function cargarConfig() {
   try {
     const c = await leer("config") || {};
@@ -343,11 +357,14 @@ async function cargarConfig() {
     $("aviso-actual").innerHTML = av.t ? `Publicado: <b>${esc(av.t)}</b> (${esc(av.d || "")} a ${esc(av.h || "")}) <button class="btn r mini" id="quitar-aviso">Quitar</button>` : "No hay aviso publicado.";
     if ($("quitar-aviso")) $("quitar-aviso").onclick = async () => { await borrar("config/aviso"); toast("Aviso quitado"); cargarConfig(); };
     const m = c.modos || {};
-    $("modos").innerHTML = MODOS.map(([k, n, def, x]) => { const on = k in m ? !!m[k] : def; return `<label class="card" style="margin:0;flex:1;min-width:220px;cursor:pointer"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}> <b>${n}</b> <span class="tag ${on ? "ok" : "no"}">${on ? "Encendido" : "Apagado"}</span><br><small class="muted">${x}</small></label>`; }).join("");
+    $("modos").innerHTML = MODOS.map(([k, ic, n, def, si, no]) => { const on = k in m ? !!m[k] : def;
+      return `<div class="modo ${on ? "on" : ""}"><div class="ico">${ic}</div><div class="tx"><h4>${n}</h4><p>${on ? si : no}</p><span class="est">${on ? "● ENCENDIDO" : "○ APAGADO"}</span></div>
+      <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; }).join("");
   } catch (e) { toast("No se pudo leer la configuración: " + e.message, true); }
 }
 $("modos").onchange = async e => { const k = e.target.dataset.modo; if (!k) return;
-  if (!confirm(`¿${e.target.checked ? "Encender" : "Apagar"} «${MODOS.find(x => x[0] == k)[1]}» para todos los jugadores?`)) { e.target.checked = !e.target.checked; return; }
+  const md = MODOS.find(x => x[0] == k);
+  if (!confirm(`¿${e.target.checked ? "ENCENDER" : "APAGAR"} «${md[2]}» para todos los jugadores?\n\nQué va a pasar: ${e.target.checked ? md[4] : md[5]}`)) { e.target.checked = !e.target.checked; return; }
   try { await escribir("config/modos/" + k, e.target.checked); toast(e.target.checked ? "Encendido" : "Apagado"); cargarConfig(); } catch (er) { toast(er.message, true); } };
 $("guardar-live").onclick = async () => {
   const ini = new Date($("v-ini").value).getTime();
