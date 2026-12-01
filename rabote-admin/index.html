@@ -164,6 +164,8 @@ textarea{background:var(--f);border:1px solid var(--b);color:var(--t);border-rad
 <div class="grid2"><div class="card"><h3>📢 Canal de WhatsApp</h3><p class="muted" style="margin:-4px 0 12px">La tarjeta que invita al canal al abrir el juego (una vez al día, hasta que toquen «Unirme»). Actualiza aquí cuántos seguidores van.</p>
 <div class="row"><div class="f"><label>Seguidores ahora</label><input id="w-actual" type="number" min="0" value="0"></div><div class="f"><label>Meta</label><input id="w-meta" type="number" min="1" value="200"></div></div><br>
 <div class="f"><label>Qué pasa si llegan a la meta (sigue a «Si llegamos a 200, …»)</label><input id="w-premio" maxlength="90"></div><br>
+<div class="f"><label>📢 Lo último en RABOTE (sale a los que ya tocaron «Unirme», de vez en cuando)</label><input id="w-ultimo" maxlength="120" placeholder="Este sábado 7 p.m. live con regalos para todos"></div><br>
+<div class="row"><div class="f"><label>«Entérate» sale cada (días)</label><input id="w-cada" type="number" min="1" max="60" value="4"></div></div><br>
 <div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="w-on" checked> Mostrar la tarjeta</label><button class="btn g" id="w-guardar">Guardar</button></div></div>
 <div class="card"><h3>🛠️ Mantenimiento</h3><p class="muted" style="margin:-4px 0 12px">Mientras esté prendido, nadie puede jugar: ven tu mensaje. Quien está en una partida la termina primero.</p>
 <div class="f"><label>Mensaje</label><input id="m-msg" maxlength="90" placeholder="Estamos mejorando RABOTE. Volvemos en un rato"></div><br>
@@ -172,7 +174,7 @@ textarea{background:var(--f);border:1px solid var(--b);color:var(--t);border-rad
 <div class="row"><div class="f"><label>TikTok ahora</label><input id="r-tiktok-a" type="number" min="0"></div><div class="f"><label>TikTok meta</label><input id="r-tiktok-m" type="number" min="1"></div>
 <div class="f"><label>Instagram ahora</label><input id="r-instagram-a" type="number" min="0"></div><div class="f"><label>Instagram meta</label><input id="r-instagram-m" type="number" min="1"></div>
 <div class="f"><label>YouTube ahora</label><input id="r-youtube-a" type="number" min="0"></div><div class="f"><label>YouTube meta</label><input id="r-youtube-m" type="number" min="1"></div></div><br>
-<div class="f"><label>Texto de la tarjeta</label><input id="r-premio" maxlength="90"></div><br>
+<div class="row"><div class="f" style="flex:3"><label>Texto de la tarjeta</label><input id="r-premio" maxlength="90"></div><div class="f"><label>Monedas por seguir cada red (0 = nada)</label><input id="r-monedas" type="number" min="0" max="5000" value="250"></div></div><br>
 <div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="r-on" checked> Mostrar la tarjeta</label><button class="btn g" id="r-guardar">Guardar</button></div></div>
 <div class="card"><h3>⬆️ Versión mínima obligatoria</h3><p class="muted" style="margin:-4px 0 12px">Quien tenga una versión más vieja <b>no puede jugar</b> hasta actualizar (úsalo si una versión tiene un error grave). Es el número de la versión: 1.0.23 = <b>23</b>. Pon 0 para no obligar.</p>
 <div class="row"><div class="f"><label>Android (mínimo)</label><input id="vm-and" type="number" min="0" value="0"></div><div class="f"><label>iPhone (mínimo)</label><input id="vm-ios" type="number" min="0" value="0"></div><button class="btn am" id="vm-guardar">Guardar</button></div></div></section>
@@ -616,10 +618,10 @@ async function cargarControl() {
   try {
     const c = await leer("config") || {};
     const w = c.canal || {};
-    $("w-actual").value = w.actual || 0; $("w-meta").value = w.meta || 200; $("w-premio").value = w.premio || "haremos un LIVE ESPECIAL y regalaremos muchas cosas para todos"; $("w-on").checked = w.on !== false;
+    $("w-actual").value = w.actual || 0; $("w-meta").value = w.meta || 200; $("w-premio").value = w.premio || "haremos un LIVE ESPECIAL y regalaremos muchas cosas para todos"; $("w-on").checked = w.on !== false; $("w-ultimo").value = w.ultimo || ""; $("w-cada").value = w.cada || 4;
     const rd = c.redes || {}, MET = {tiktok: 1000, instagram: 500, youtube: 500};
     for (const k in MET) { $(`r-${k}-a`).value = (rd[k] || {}).a || 0; $(`r-${k}-m`).value = (rd[k] || {}).m || MET[k]; }
-    $("r-premio").value = rd.premio || "Cada meta que llenemos = un EVENTO ESPECIAL con regalos para todos"; $("r-on").checked = rd.on !== false;
+    $("r-premio").value = rd.premio || "Cada meta que llenemos = un EVENTO ESPECIAL con regalos para todos"; $("r-on").checked = rd.on !== false; $("r-monedas").value = rd.monedas ?? 250;
     const m = c.mantenimiento || {};
     $("m-msg").value = m.msg || ""; $("m-estado").innerHTML = m.on ? '<span class="tag no">🛠️ PRENDIDO: nadie puede jugar</span>' : '<span class="tag ok">Apagado: se juega normal</span>';
     const vm = c.version_min || {}; $("vm-and").value = (typeof vm == "object" ? vm.android : vm) || 0; $("vm-ios").value = (typeof vm == "object" ? vm.ios : vm) || 0;
@@ -632,11 +634,11 @@ function pintarModos(m) {
     <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; }).join("");
 }
 $("w-guardar").onclick = async () => {
-  const d = {on: $("w-on").checked, actual: Math.max(0, parseInt($("w-actual").value) || 0), meta: Math.max(1, parseInt($("w-meta").value) || 200), premio: $("w-premio").value.trim().slice(0, 90)};
+  const d = {on: $("w-on").checked, actual: Math.max(0, parseInt($("w-actual").value) || 0), meta: Math.max(1, parseInt($("w-meta").value) || 200), premio: $("w-premio").value.trim().slice(0, 90), ultimo: $("w-ultimo").value.trim().slice(0, 120), cada: Math.max(1, Math.min(60, parseInt($("w-cada").value) || 4))};
   try { await escribir("config/canal", d); toast(d.actual >= d.meta ? "🎉 ¡Llegaron a la meta! La tarjeta ya no sale" : "Guardado"); } catch (e) { toast(e.message, true); }
 };
 $("r-guardar").onclick = async () => {
-  const d = {on: $("r-on").checked, premio: $("r-premio").value.trim().slice(0, 90)};
+  const d = {on: $("r-on").checked, premio: $("r-premio").value.trim().slice(0, 90), monedas: Math.max(0, Math.min(5000, parseInt($("r-monedas").value) || 0))};
   for (const k of ["tiktok", "instagram", "youtube"]) d[k] = {a: Math.max(0, parseInt($(`r-${k}-a`).value) || 0), m: Math.max(1, parseInt($(`r-${k}-m`).value) || 1)};
   try { await escribir("config/redes", d); toast("Guardado"); } catch (e) { toast(e.message, true); }
 };
