@@ -32,6 +32,15 @@ input,select{background:var(--f);border:1px solid var(--b);color:var(--t);border
 .sw{position:relative;width:58px;height:32px;flex-shrink:0;cursor:pointer}.sw input{display:none}
 .sw span{position:absolute;inset:0;background:#4a3d66;border-radius:99px;transition:.2s}.sw span:before{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;background:#fff;border-radius:50%;transition:.2s}
 .sw input:checked+span{background:var(--v)}.sw input:checked+span:before{transform:translateX(26px)}
+.estado-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.estado h3{margin-bottom:6px}.estado .big{font-size:18px;font-weight:800}
+.plantillas{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.plantillas button{background:var(--p2);border:1px solid var(--b);color:var(--t);border-radius:99px;padding:8px 14px;cursor:pointer;font:inherit}.plantillas button:hover{border-color:var(--am)}
+.editor{display:grid;grid-template-columns:1fr 260px;gap:20px;align-items:start}.campos{display:flex;flex-direction:column;gap:10px}
+textarea{background:var(--f);border:1px solid var(--b);color:var(--t);border-radius:9px;padding:9px 10px;font:inherit;resize:vertical}
+.cel{position:sticky;top:10px}.cel-pantalla{width:240px;height:440px;margin:auto;border:8px solid #000;border-radius:30px;background:linear-gradient(#1b1240,#3a1b55);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cel-ventana{width:200px;border-radius:16px;padding:16px 12px;text-align:center;border:3px solid;background:#1c1238}.pv-t{font-weight:900;font-size:18px;margin-bottom:8px}.pv-x{font-size:12px;color:#ddd;margin-bottom:12px;white-space:pre-wrap}
+.pv-b{border-radius:99px;padding:9px;font-weight:800;color:#fff;margin-bottom:8px}.pv-c{font-size:11px;color:#aaa}
+.cel-banda{position:absolute;top:30px;left:10px;right:10px;border-radius:14px;padding:10px;font-size:12px;font-weight:700;text-align:center;background:#2a1a44;border:2px solid #555}
+@media(max-width:900px){.editor,.estado-grid{grid-template-columns:1fr}}
 .code{font:700 22px monospace;color:var(--am);letter-spacing:2px}.muted{color:var(--s)}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f4d2c;color:#d8ffe9;padding:12px 20px;border-radius:12px;font-weight:700;display:none;z-index:9}
 #toast.err{background:#5a1420;color:#ffd6db}
@@ -88,13 +97,32 @@ input,select{background:var(--f);border:1px solid var(--b);color:var(--t);border
 <div id="codigo-listo" style="margin-top:14px"></div></div>
 <div class="card"><h3>Códigos</h3><table id="codigos"></table></div></section>
 
-<section class="sec" id="s-lives"><h1>Lives y avisos</h1><div class="sub">Lo que ven los jugadores al abrir el juego, sin actualizar</div>
-<div class="pend">⏳ El juego empieza a leer esto desde la versión <b>1.0.23</b>. Ya puedes dejarlo programado.</div>
-<div class="card"><h3>🔴 Programar un live</h3><div class="row"><div class="f"><label>Título</label><input id="v-t" placeholder="Torneo en vivo de Tejo"></div><div class="f"><label>Empieza</label><input type="datetime-local" id="v-ini"></div><div class="f"><label>Dura (min)</label><input id="v-dur" value="90"></div><div class="f" style="flex:2"><label>Enlace</label><input id="v-url" placeholder="https://www.tiktok.com/@rabote_play/live"></div><button class="btn r" id="guardar-live">Programar</button></div>
-<div id="live-actual" class="muted" style="margin-top:10px"></div></div>
-<div class="card"><h3>📣 Aviso al abrir el juego</h3><div class="row"><div class="f"><label>Título</label><input id="a-t" placeholder="¡Únete al canal de RABOTE!"></div><div class="f" style="flex:2"><label>Texto</label><input id="a-x" placeholder="Entérate primero de torneos, lives y regalos"></div></div><br>
-<div class="row"><div class="f"><label>Botón (texto)</label><input id="a-b" placeholder="Unirme"></div><div class="f" style="flex:2"><label>Enlace del botón</label><input id="a-u" placeholder="https://whatsapp.com/channel/0029VbEVGPJ1Hsq6GUITZk2h"></div><div class="f"><label>Desde</label><input type="date" id="a-d"></div><div class="f"><label>Hasta</label><input type="date" id="a-h"></div><button class="btn g" id="guardar-aviso">Publicar</button></div>
-<div id="aviso-actual" class="muted" style="margin-top:10px"></div></div>
+<section class="sec" id="s-lives"><h1>Lives y avisos</h1><div class="sub">Lo que ven los jugadores al abrir el juego. Se cambia al instante, sin actualizar.</div>
+<div class="pend">⏳ El juego empieza a mostrar esto desde la versión <b>1.0.23</b>. Ya puedes dejarlo listo.</div>
+<div class="estado-grid"><div class="card estado" id="est-aviso"></div><div class="card estado" id="est-live"></div></div>
+
+<div class="card"><h3>📣 Aviso al abrir el juego</h3>
+<p class="muted" style="margin:-4px 0 12px">Una ventana grande, como la de Black Friday. Elige una plantilla y ajústala; a la derecha ves cómo queda en el celular.</p>
+<div class="plantillas" id="plantillas"></div>
+<div class="editor"><div class="campos">
+<div class="f"><label>Título (corto y llamativo)</label><input id="a-t" maxlength="40"></div>
+<div class="f"><label>Texto</label><textarea id="a-x" rows="3" maxlength="160"></textarea></div>
+<div class="row"><div class="f"><label>Texto del botón</label><input id="a-b" maxlength="20"></div><div class="f" style="flex:2"><label>Enlace del botón (opcional)</label><input id="a-u" placeholder="https://..."></div></div>
+<div class="row"><div class="f"><label>Color</label><select id="a-tema"><option value="oro">Dorado</option><option value="verde">Verde WhatsApp</option><option value="rojo">Rojo</option><option value="morado">Morado</option><option value="azul">Azul</option></select></div>
+<div class="f"><label>¿Cuántas veces le sale a cada jugador?</label><select id="a-frec"><option value="una">Una sola vez</option><option value="dia" selected>Una vez al día</option><option value="siempre">Cada vez que abre el juego</option></select></div></div>
+<div class="row"><div class="f"><label>Desde</label><input type="date" id="a-d"></div><div class="f"><label>Hasta (incluido)</label><input type="date" id="a-h"></div></div>
+<div class="row" style="margin-top:6px"><button class="btn g" id="guardar-aviso">📣 Publicar aviso</button><button class="btn s" id="quitar-aviso" style="display:none">Quitar el aviso actual</button></div>
+</div><div class="cel"><div class="cel-pantalla"><div class="cel-ventana" id="pv-aviso"><div class="pv-t" id="pv-t"></div><div class="pv-x" id="pv-x"></div><div class="pv-b" id="pv-b"></div><div class="pv-c">Cerrar</div></div></div><div class="muted" style="text-align:center;font-size:12px;margin-top:6px">Vista previa</div></div></div></div>
+
+<div class="card"><h3>🔴 Live oficial</h3>
+<p class="muted" style="margin:-4px 0 12px">El juego avisa el día del live y, mientras estás en vivo, muestra <b>🔴 EN VIVO</b> con un botón para entrar.</p>
+<div class="editor"><div class="campos">
+<div class="row"><div class="f"><label>Plataforma</label><select id="v-plat"><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Facebook</option><option>Kick</option><option>Twitch</option></select></div><div class="f" style="flex:2"><label>Título</label><input id="v-t" maxlength="50" placeholder="Torneo en vivo de Tejo"></div></div>
+<div class="f"><label>Enlace del live</label><input id="v-url" placeholder="https://www.tiktok.com/@rabote_play/live"></div>
+<div class="row"><div class="f"><label>Empieza</label><input type="datetime-local" id="v-ini"></div><div class="f"><label>Dura</label><select id="v-dur"><option value="60">1 hora</option><option value="90" selected>1 hora y media</option><option value="120">2 horas</option><option value="180">3 horas</option></select></div></div>
+<div class="row" style="margin-top:6px"><button class="btn r" id="guardar-live">📅 Programar live</button><button class="btn am" id="live-ya">🔴 ¡Estoy en vivo ahora!</button><button class="btn s" id="quitar-live" style="display:none">Quitar el live</button></div>
+</div><div class="cel"><div class="cel-pantalla"><div class="cel-banda" id="pv-live"></div></div><div class="muted" style="text-align:center;font-size:12px;margin-top:6px">Vista previa</div></div></div></div>
+
 <div class="card"><h3>🎮 Interruptores del juego</h3>
 <p class="muted" style="margin:-4px 0 14px">Prende o apaga partes del juego para <b>todos los jugadores</b> al instante, sin actualizar. Toca el interruptor y confirma.</p>
 <div class="modos" id="modos"></div></div></section>
@@ -347,32 +375,70 @@ const MODOS = [
   ["torneo_diario", "📅", "Torneo Diario", true, "Hay Torneo Diario con su tabla.", "El Torneo Diario no aparece."],
   ["ligas", "🥇", "Ligas del Torneo Semanal", false, "El Semanal se juega por ligas (Bronce a Leyenda) en grupos de 50.", "El Semanal es una sola tabla para todos (como hoy)."],
   ["doble_monedas", "💰", "Doble monedas", false, "Todas las partidas dan el doble de monedas. Ideal para un fin de semana especial.", "Las partidas dan las monedas normales."]];
+const TEMAS = {oro: "#ffc83d", verde: "#25d366", rojo: "#ff4d5e", morado: "#a259ff", azul: "#4d8dff"};
+const PLANTILLAS = [
+  ["📢 Canal de WhatsApp", {t: "¡Únete al canal de RABOTE!", x: "Entérate primero de los torneos, los lives, los regalos y las novedades.", b: "Unirme", u: "https://whatsapp.com/channel/0029VbEVGPJ1Hsq6GUITZk2h", tema: "verde", frec: "dia"}],
+  ["🎉 Novedad", {t: "¡Llegó algo nuevo!", x: "Entra a Novedades y mira lo que trae RABOTE esta semana.", b: "¡Vamos!", u: "", tema: "oro", frec: "una"}],
+  ["🏆 Torneo especial", {t: "Torneo especial hoy", x: "Hoy a las 8 p. m. torneo con premios. ¡No te lo pierdas!", b: "Ver torneos", u: "", tema: "rojo", frec: "dia"}],
+  ["🎁 Regalo", {t: "¡Tienes un regalo!", x: "Usa el código RABOTE en Perfil › Códigos y reclama tu premio.", b: "Reclamar", u: "", tema: "morado", frec: "una"}],
+  ["✏️ En blanco", {t: "", x: "", b: "", u: "", tema: "oro", frec: "dia"}]];
+PLANTILLAS.forEach(([n, v]) => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => { for (const k of ["t", "x", "b", "u", "tema", "frec"]) $("a-" + k).value = v[k]; vistaAviso(); }; $("plantillas").appendChild(b); });
+function vistaAviso() {
+  const c = TEMAS[$("a-tema").value] || TEMAS.oro;
+  $("pv-aviso").style.borderColor = c; $("pv-t").style.color = c;
+  $("pv-t").textContent = $("a-t").value || "Título del aviso"; $("pv-x").textContent = $("a-x").value || "Aquí va el texto.";
+  $("pv-b").textContent = $("a-b").value || "Botón"; $("pv-b").style.background = c; $("pv-b").style.display = $("a-b").value || !$("a-t").value ? "block" : "none";
+}
+["a-t", "a-x", "a-b", "a-tema"].forEach(id => $(id).addEventListener("input", vistaAviso));
+const fecha = ms => new Date(ms).toLocaleString("es-CO", {weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit"});
+function vistaLive(lv) {
+  const a = Date.now(), t = $("v-t").value || "Live de RABOTE", plat = $("v-plat").value;
+  const ini = new Date($("v-ini").value).getTime() || a;
+  const vivo = ini <= a;
+  $("pv-live").style.borderColor = vivo ? "#ff4d5e" : "#ffc83d";
+  $("pv-live").innerHTML = vivo ? `<span style="color:#ff4d5e">🔴 EN VIVO</span> en ${esc(plat)}<br>${esc(t)}<br><span style="display:inline-block;margin-top:6px;background:#ff4d5e;border-radius:99px;padding:4px 12px">Entrar</span>` : `📅 Hoy live en ${esc(plat)}<br>${esc(t)}<br><span style="color:#ffc83d">${new Date(ini).toLocaleTimeString("es-CO", {hour: "numeric", minute: "2-digit"})}</span>`;
+}
+["v-t", "v-plat", "v-ini"].forEach(id => $(id).addEventListener("input", () => vistaLive()));
 async function cargarConfig() {
   try {
-    const c = await leer("config") || {};
+    const c = await leer("config") || {}, a = Date.now();
+    const av = c.aviso || {}, hoy = new Date(a - 5 * 3600000).toISOString().slice(0, 10);
+    const avActivo = av.t && (!av.d || av.d <= hoy) && (!av.h || av.h >= hoy);
+    const frecTx = {una: "una sola vez", dia: "una vez al día", siempre: "cada vez que abren"}[av.frec || "dia"];
+    $("est-aviso").innerHTML = `<h3>📣 Aviso</h3>` + (av.t ? `<div class="big">${esc(av.t)}</div><span class="tag ${avActivo ? "ok" : "pr"}">${avActivo ? "Saliendo ahora" : "Programado"}</span> <span class="muted">${av.d ? "del " + esc(av.d) : ""} ${av.h ? "al " + esc(av.h) : ""} · ${frecTx}</span>` : `<span class="muted">No hay aviso. Elige una plantilla abajo.</span>`);
+    $("quitar-aviso").style.display = av.t ? "inline-block" : "none";
+    if (av.t && !cargarConfig._av) { cargarConfig._av = 1; for (const k of ["t", "x", "b", "u", "d", "h"]) $("a-" + k).value = av[k] || ""; $("a-tema").value = av.tema || "oro"; $("a-frec").value = av.frec || "dia"; }
     const lv = c.live || {};
-    $("live-actual").innerHTML = lv.ini ? `Programado: <b>${esc(lv.t)}</b> · ${new Date(lv.ini).toLocaleString("es-CO", {dateStyle: "medium", timeStyle: "short"})} <button class="btn r mini" id="quitar-live">Quitar</button>` : "No hay live programado.";
-    if ($("quitar-live")) $("quitar-live").onclick = async () => { await borrar("config/live"); toast("Live quitado"); cargarConfig(); };
-    const av = c.aviso || {};
-    $("aviso-actual").innerHTML = av.t ? `Publicado: <b>${esc(av.t)}</b> (${esc(av.d || "")} a ${esc(av.h || "")}) <button class="btn r mini" id="quitar-aviso">Quitar</button>` : "No hay aviso publicado.";
-    if ($("quitar-aviso")) $("quitar-aviso").onclick = async () => { await borrar("config/aviso"); toast("Aviso quitado"); cargarConfig(); };
+    const est = !lv.ini ? "" : a < lv.ini ? "Programado" : a < lv.fin ? "🔴 En vivo ahora" : "Terminó";
+    $("est-live").innerHTML = `<h3>🔴 Live</h3>` + (lv.ini ? `<div class="big">${esc(lv.t)}</div><span class="tag ${est.includes("vivo") ? "no" : est == "Terminó" ? "" : "pr"}">${est}</span> <span class="muted">${esc(lv.plat || "")} · ${fecha(lv.ini)}</span>` : `<span class="muted">No hay live programado.</span>`);
+    $("quitar-live").style.display = lv.ini ? "inline-block" : "none";
+    if (!$("v-ini").value) { const d = new Date(a + 3600000); d.setMinutes(0, 0, 0); $("v-ini").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+    if (lv.ini && !cargarConfig._lv) { cargarConfig._lv = 1; $("v-t").value = lv.t || ""; $("v-url").value = lv.url || ""; if (lv.plat) $("v-plat").value = lv.plat; const d = new Date(lv.ini); $("v-ini").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); $("v-dur").value = String(Math.round((lv.fin - lv.ini) / 60000)); }
+    if (!$("a-d").value) $("a-d").value = hoy;
+    vistaAviso(); vistaLive();
     const m = c.modos || {};
     $("modos").innerHTML = MODOS.map(([k, ic, n, def, si, no]) => { const on = k in m ? !!m[k] : def;
       return `<div class="modo ${on ? "on" : ""}"><div class="ico">${ic}</div><div class="tx"><h4>${n}</h4><p>${on ? si : no}</p><span class="est">${on ? "● ENCENDIDO" : "○ APAGADO"}</span></div>
       <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; }).join("");
   } catch (e) { toast("No se pudo leer la configuración: " + e.message, true); }
 }
+$("quitar-aviso").onclick = async () => { if (!confirm("¿Quitar el aviso? Ya no le saldrá a nadie.")) return; await borrar("config/aviso"); cargarConfig._av = 0; toast("Aviso quitado"); cargarConfig(); };
+$("quitar-live").onclick = async () => { if (!confirm("¿Quitar el live?")) return; await borrar("config/live"); toast("Live quitado"); cargarConfig(); };
+async function guardarLive(ini) {
+  if (!$("v-t").value.trim()) return toast("Ponle un título al live", true);
+  if (!/^https?:\/\//.test($("v-url").value.trim())) return toast("Pega el enlace del live (empieza con https://)", true);
+  try { await escribir("config/live", {t: $("v-t").value.trim().slice(0, 50), plat: $("v-plat").value, ini, fin: ini + parseInt($("v-dur").value) * 60000, url: $("v-url").value.trim()}); toast(ini <= Date.now() ? "🔴 ¡Listo! Los jugadores ya ven que estás en vivo" : "Live programado"); cargarConfig(); } catch (e) { toast(e.message, true); }
+}
 $("modos").onchange = async e => { const k = e.target.dataset.modo; if (!k) return;
   const md = MODOS.find(x => x[0] == k);
   if (!confirm(`¿${e.target.checked ? "ENCENDER" : "APAGAR"} «${md[2]}» para todos los jugadores?\n\nQué va a pasar: ${e.target.checked ? md[4] : md[5]}`)) { e.target.checked = !e.target.checked; return; }
   try { await escribir("config/modos/" + k, e.target.checked); toast(e.target.checked ? "Encendido" : "Apagado"); cargarConfig(); } catch (er) { toast(er.message, true); } };
-$("guardar-live").onclick = async () => {
-  const ini = new Date($("v-ini").value).getTime();
-  if (!$("v-t").value.trim() || !ini) return toast("Pon el título y la hora del live", true);
-  try { await escribir("config/live", {t: $("v-t").value.trim().slice(0, 60), ini, fin: ini + (parseInt($("v-dur").value) || 90) * 60000, url: $("v-url").value.trim()}); toast("Live programado"); cargarConfig(); } catch (e) { toast(e.message, true); }
-};
+$("guardar-live").onclick = () => { const ini = new Date($("v-ini").value).getTime(); if (!ini) return toast("Elige cuándo empieza", true); guardarLive(ini); };
+$("live-ya").onclick = () => guardarLive(Date.now());
 $("guardar-aviso").onclick = async () => {
   if (!$("a-t").value.trim()) return toast("Ponle un título al aviso", true);
-  try { await escribir("config/aviso", {id: Date.now(), t: $("a-t").value.trim().slice(0, 60), x: $("a-x").value.trim().slice(0, 200), b: $("a-b").value.trim().slice(0, 20), u: $("a-u").value.trim(), d: $("a-d").value, h: $("a-h").value}); toast("Aviso publicado"); cargarConfig(); } catch (e) { toast(e.message, true); }
+  if ($("a-u").value.trim() && !/^https?:\/\//.test($("a-u").value.trim())) return toast("El enlace debe empezar con https://", true);
+  if ($("a-h").value && $("a-d").value && $("a-h").value < $("a-d").value) return toast("La fecha 'Hasta' es antes de 'Desde'", true);
+  try { await escribir("config/aviso", {id: Date.now(), t: $("a-t").value.trim(), x: $("a-x").value.trim(), b: $("a-b").value.trim(), u: $("a-u").value.trim(), tema: $("a-tema").value, frec: $("a-frec").value, d: $("a-d").value, h: $("a-h").value}); toast("📣 Aviso publicado"); cargarConfig(); } catch (e) { toast(e.message, true); }
 };
 </script></body></html>
