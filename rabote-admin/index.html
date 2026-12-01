@@ -20,6 +20,9 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.f{display:flex;flex-direction:column;gap:5px;min-width:140px;flex:1}.f label{font-size:12px;color:var(--s)}
 input,select{background:var(--f);border:1px solid var(--b);color:var(--t);border-radius:9px;padding:9px 10px;font:inherit}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.sec{display:none}.sec.on{display:block}
+.barras{display:flex;align-items:end;gap:6px;height:150px;padding-top:18px}.barras div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;font-size:11px;color:var(--s)}
+.barras i{display:block;width:100%;background:linear-gradient(var(--am),#c0392b);border-radius:6px 6px 0 0;min-height:2px}.barras b{color:var(--t);font-size:12px;margin-bottom:3px}
+.mini-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.mini-k div{background:var(--p2);border-radius:10px;padding:10px}.mini-k small{color:var(--s);display:block}.mini-k b{font-size:22px}
 .code{font:700 22px monospace;color:var(--am);letter-spacing:2px}.muted{color:var(--s)}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f4d2c;color:#d8ffe9;padding:12px 20px;border-radius:12px;font-weight:700;display:none;z-index:9}
 #toast.err{background:#5a1420;color:#ffd6db}
@@ -41,7 +44,11 @@ input,select{background:var(--f);border:1px solid var(--b);color:var(--t);border
 <div class="k am"><small>Códigos de regalo</small><div id="k-codigos">…</div></div>
 <div class="k"><small>Semana / día del torneo</small><div id="k-ids" style="font-size:18px">…</div></div>
 </div>
-<div class="card"><h3>Top 5 del Torneo Semanal</h3><table id="top5"><tr><td class="muted">Cargando…</td></tr></table></div></section>
+<div class="grid2"><div class="card"><h3 id="t-sem">Torneo Semanal</h3><table id="top5"><tr><td class="muted">Cargando…</td></tr></table></div>
+<div class="card"><h3 id="t-dia">Torneo Diario de hoy</h3><table id="top5d"><tr><td class="muted">Cargando…</td></tr></table></div></div>
+<div class="grid2"><div class="card"><h3>Participantes del Torneo Semanal (8 semanas)</h3><div class="barras" id="g-sem"></div></div>
+<div class="card"><h3>Participantes del Torneo Diario (14 días)</h3><div class="barras" id="g-dia"></div></div></div>
+<div class="card"><h3>Jugadores (con la 1.0.21 o más nueva)</h3><div id="jug-stats"><button class="btn s" id="cargar-jug">Ver estadísticas de jugadores</button> <span class="muted">(descarga los perfiles: úsalo de vez en cuando)</span></div></div></section>
 
 <section class="sec" id="s-jugadores"><h1>Jugadores</h1><div class="sub">Busca por nombre (jugadores con la versión 1.0.21 o más nueva)</div>
 <div class="card"><div class="row"><div class="f"><label>Nombre o parte del nombre</label><input id="q" placeholder="Ej: Leidy"></div><button class="btn" id="buscar">Buscar</button></div></div>
@@ -52,10 +59,13 @@ input,select{background:var(--f);border:1px solid var(--b);color:var(--t);border
 <div class="f"><label>Cuál</label><select id="tab-cual"></select></div><button class="btn s" id="ver-tabla">Ver</button></div></div>
 <div class="card"><h3 id="tabla-titulo">Tabla</h3><table id="tabla"></table></div>
 <div class="card"><h3>Torneos locales</h3><table id="locales"></table></div>
-<div class="card"><h3>Crear torneo local o especial</h3>
+</section>
+
+<section class="sec" id="s-crear"><h1>Crear torneo</h1><div class="sub">Torneos especiales, de lives o de negocios. Los jugadores los ven en Torneos › Locales y entran con el código.</div>
+<div class="card"><h3>Datos del torneo</h3>
 <div class="row"><div class="f"><label>Código (4 a 15 letras o números, sin espacios)</label><input id="l-cod" placeholder="navidad68"></div><div class="f"><label>Nombre</label><input id="l-n" placeholder="Torneo Navideño"></div><div class="f"><label>Juego</label><select id="l-j"><option value="rana">Rana</option><option value="bolirana">Bolirana</option><option value="tejo">Tejo</option></select></div></div><br>
 <div class="row"><div class="f"><label>Empieza</label><input type="datetime-local" id="l-ini"></div><div class="f"><label>Duración (minutos)</label><input id="l-dur" value="60"></div><div class="f"><label>Intentos por jugador (0 = sin límite)</label><input id="l-int" value="3"></div><div class="f"><label>Tiros</label><select id="l-tir"><option>10</option><option selected>20</option><option>30</option></select></div></div><br>
-<div class="row"><div class="f"><label>Premio (texto)</label><input id="l-pre" placeholder="Una cerveza / 2.000 monedas"></div><div class="f"><label>Tipo</label><select id="l-tipo"><option value="vivo">En vivo (desde cualquier lugar)</option><option value="local">En un negocio</option></select></div><div class="f"><label>Negocio (opcional)</label><input id="l-neg"></div><button class="btn g" id="crear-local">Crear torneo</button></div></div></section>
+<div class="row"><div class="f"><label>Premio (texto)</label><input id="l-pre" placeholder="Una cerveza / 2.000 monedas"></div><div class="f"><label>Tipo</label><select id="l-tipo"><option value="vivo">En vivo (desde cualquier lugar)</option><option value="local">En un negocio</option></select></div><div class="f"><label>Negocio (opcional)</label><input id="l-neg"></div><button class="btn g" id="crear-local">Crear torneo</button></div></div><div class="card"><h3>Cómo lo ve el jugador</h3><p class="muted" style="margin:0">En el juego entra a <b>Torneos › Locales</b>, escribe el código (o lo encuentra en la lista si es "En vivo") y juega sus intentos mientras el torneo está abierto. La tabla se ve en vivo aquí en <b>Torneos</b>.</p></div></section>
 
 <section class="sec" id="s-codigos"><h1>Códigos de regalo</h1><div class="sub">Funcionan ya en el juego: el jugador los escribe en Perfil › Códigos</div>
 <div class="card"><h3>Crear código</h3><div class="row">
@@ -113,17 +123,25 @@ const diaId = (desplaza = 0) => { const d = new Date((ahoraCol() + desplaza * 86
 const lunesDe = s => { const d = new Date((s * 604800 + 4 * 86400) * 1000); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const JUEGOS = ["tejo", "rana", "bolirana"];     // (el mismo orden del juego: Torneo.JUEGOS)
 const nombreJuego = j => ({rana: "Rana", bolirana: "Bolirana", tejo: "Tejo"})[j] || j;
+const SEMANA_RETO = {1: ["rana", "clasico"], 2: ["bolirana", "clasico"], 3: ["tejo", "clasico"], 4: ["rana", "solo_ranas"], 5: ["bolirana", "solo_botellas"], 6: ["tejo", "solo_jugadas"], 0: ["", "sin_fallar"]};
+const REGLAS = {clasico: "Clásico", solo_ranas: "Solo ranas", solo_botellas: "Solo botellas", solo_jugadas: "Solo jugadas", sin_fallar: "Sin fallar"};
+function retoDe(d) {          // (igual que RetoDiario.reto en el juego)
+  const u = Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100, 12) / 1000;
+  const r = SEMANA_RETO[new Date(u * 1000).getUTCDay()];
+  const j = r[0] || (Math.floor(u / 604800) % 2 === 0 ? "rana" : "bolirana");
+  return {juego: j, regla: r[1], texto: `${nombreJuego(j)} · ${REGLAS[r[1]]}`};
+}
 const ordenar = l => l.sort((a, b) => (b.p - a.p) || (a.t - b.t));
 const fmtT = ms => `${(ms / 1000).toFixed(1)} s`;
 
 // --- menú
-const S = [["resumen","📊 Resumen"],["jugadores","👤 Jugadores"],["torneos","🏆 Torneos"],["codigos","🎁 Códigos"],["lives","🔴 Lives y avisos"],["compras","💳 Compras"]];
+const S = [["resumen","📊 Resumen"],["jugadores","👤 Jugadores"],["torneos","🏆 Torneos"],["crear","➕ Crear torneo"],["codigos","🎁 Códigos"],["lives","🔴 Lives y avisos"],["compras","💳 Compras"]];
 S.forEach(([k, t], i) => { const a = document.createElement("a"); a.textContent = t; if (!i) a.className = "on"; a.onclick = () => ver(k, a); $("nav").appendChild(a); });
 const cargados = {};
 function ver(k, a) {
   document.querySelectorAll(".sec").forEach(s => s.classList.toggle("on", s.id == "s-" + k));
   document.querySelectorAll("nav a").forEach(x => x.classList.toggle("on", x == a));
-  if (!cargados[k]) { cargados[k] = true; ({torneos: cargarTorneos, codigos: cargarCodigos, lives: cargarConfig})[k]?.(); }
+  if (!cargados[k]) { cargados[k] = true; ({torneos: cargarTorneos, crear: prepararCrear, codigos: cargarCodigos, lives: cargarConfig})[k]?.(); }
 }
 
 // --- entrar
@@ -150,12 +168,40 @@ async function cargarResumen() {
     contar("retos/" + d).then(n => $("k-dia").textContent = miles(n)),
     contar("codigos").then(n => $("k-codigos").textContent = miles(n)),
     leer("locales").then(v => { const a = Date.now(); $("k-locales").textContent = Object.values(v || {}).filter(t => t && t.ini <= a && t.fin > a).length; }),
-    leer("torneos/" + s).then(v => {
-      const l = ordenar(Object.entries(v || {}).map(([uid, x]) => ({uid, ...x}))).slice(0, 5);
-      $("top5").innerHTML = l.length ? "<tr><th>#</th><th>Jugador</th><th>Puntos</th><th>Tiempo</th></tr>" + l.map((x, i) => `<tr><td>${["🥇","🥈","🥉"][i] || i + 1}</td><td>${esc(x.n)}</td><td>${miles(x.p)}</td><td>${fmtT(x.t)}</td></tr>`).join("") : "<tr><td class='muted'>Nadie ha jugado esta semana todavía</td></tr>";
-    })];
+    leer("torneos/" + s).then(v => top(v, "top5", 10)),
+    leer("retos/" + d).then(v => top(v, "top5d", 10)),
+    barras("g-sem", [...Array(8)].map((_, i) => semana(i - 7)), x => "torneos/" + x, x => lunesDe(x)),
+    barras("g-dia", [...Array(14)].map((_, i) => diaId(i - 13)), x => "retos/" + x, x => `${x % 100}`)];
+  const ci = Math.max(0, (s + 1) * 604800 + 4 * 86400 - ahoraCol());
+  $("t-sem").textContent = `Torneo Semanal · ${nombreJuego(JUEGOS[((s % 3) + 3) % 3])} · cierra en ${Math.floor(ci / 86400)} d ${Math.floor(ci % 86400 / 3600)} h`;
+  $("t-dia").textContent = `Torneo Diario de hoy · ${retoDe(d).texto}`;
   await Promise.allSettled(tareas);
 }
+function top(v, id, n) {
+  const l = ordenar(Object.entries(v || {}).map(([uid, x]) => ({uid, ...x}))).slice(0, n);
+  $(id).innerHTML = l.length ? "<tr><th>#</th><th>Jugador</th><th>Puntos</th><th>Tiempo</th></tr>" + l.map((x, i) => `<tr><td>${["🥇","🥈","🥉"][i] || i + 1}</td><td>${esc(x.n)}</td><td>${miles(x.p)}</td><td>${fmtT(x.t)}</td></tr>`).join("") : "<tr><td class='muted'>Nadie ha jugado todavía</td></tr>";
+}
+async function barras(id, ids, ruta, etiqueta) {
+  const n = await Promise.all(ids.map(x => contar(ruta(x)).catch(() => 0)));
+  const mx = Math.max(1, ...n);
+  $(id).innerHTML = n.map((v, i) => `<div><b>${v}</b><i style="height:${Math.round(v / mx * 100)}%"></i>${etiqueta(ids[i])}</div>`).join("");
+}
+$("jug-stats").onclick = async e => {
+  if (e.target.id != "cargar-jug") return;
+  e.target.disabled = true;
+  try {
+    if (!perfiles) perfiles = await leer("perfiles") || {};
+    const l = Object.values(perfiles), a = Date.now();
+    const act = h => l.filter(p => p.u && a - p.u < h * 3600000).length;
+    const ios = l.filter(p => p.so === "ios").length, pp = l.filter(p => p.pp).length;
+    const niv = l.map(p => p.lv || 1), prom = niv.length ? (niv.reduce((x, y) => x + y, 0) / niv.length).toFixed(1) : 0;
+    const termino = l.filter(p => p.pt && p.pn >= p.pt).length;
+    const tramos = [[1, 5], [6, 10], [11, 20], [21, 30], [31, 999]];
+    $("jug-stats").innerHTML = `<div class="mini-k"><div><small>Con perfil</small><b>${l.length}</b></div><div><small>Activos 24 h</small><b>${act(24)}</b></div><div><small>Activos 7 días</small><b>${act(168)}</b></div>
+      <div><small>Android / iPhone</small><b>${l.length - ios} / ${ios}</b></div><div><small>Pase Premium</small><b>${pp}</b></div><div><small>Terminaron el pase</small><b>${termino}</b></div><div><small>Nivel promedio</small><b>${prom}</b></div></div>
+      <h3 style="font-size:15px">Jugadores por nivel</h3><div class="barras">${tramos.map(([x, y]) => { const c = niv.filter(v => v >= x && v <= y).length; return `<div><b>${c}</b><i style="height:${Math.round(c / Math.max(1, l.length) * 100)}%"></i>${y > 100 ? x + "+" : x + "-" + y}</div>`; }).join("")}</div>`;
+  } catch (er) { toast(er.message, true); e.target.disabled = false; }
+};
 $("recargar").onclick = e => { e.preventDefault(); cargarResumen(); };
 
 // ======================= JUGADORES
@@ -189,7 +235,7 @@ function opcionesTabla() {
   for (let i = 0; i < 8; i++) {
     const o = document.createElement("option");
     if (t == "semana") { const s = semana(-i); o.value = s; o.textContent = (i ? `Semana del ${lunesDe(s)}` : `Esta semana (${lunesDe(s)})`) + ` · ${nombreJuego(JUEGOS[((s % 3) + 3) % 3])}`; }
-    else { const d = diaId(-i); o.value = d; o.textContent = i ? `${d % 100}/${Math.floor(d / 100) % 100}` : "Hoy"; }
+    else { const d = diaId(-i); o.value = d; o.textContent = (i ? `${d % 100}/${Math.floor(d / 100) % 100}` : "Hoy") + " · " + retoDe(d).texto; }
     sel.appendChild(o);
   }
 }
@@ -235,10 +281,11 @@ $("crear-local").onclick = async () => {
   try {
     const ya = await leer("locales/" + c);
     if (ya && ya.fin > Date.now() - 2592000000 && !confirm("Ya existe un torneo con ese código. ¿Reemplazarlo?")) return;
-    await escribir("locales/" + c, t); toast("¡Torneo creado! Los jugadores lo ven en Torneos › Locales"); cargarLocales();
+    await escribir("locales/" + c, t); toast("¡Torneo creado! Los jugadores lo ven en Torneos › Locales"); if (cargados.torneos) cargarLocales();
   } catch (e) { toast("No se pudo crear: " + e.message, true); }
 };
-function cargarTorneos() { opcionesTabla(); verTabla(); cargarLocales(); const d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0); $("l-ini").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+function cargarTorneos() { opcionesTabla(); verTabla(); cargarLocales(); }
+function prepararCrear() { const d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0); $("l-ini").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
 
 // ======================= CÓDIGOS
 let articulos = [];
