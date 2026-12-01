@@ -111,7 +111,7 @@ const ahoraCol = () => Date.now() / 1000 - 5 * 3600;
 const semana = (desplaza = 0) => Math.floor((ahoraCol() - 4 * 86400) / 604800) + desplaza;
 const diaId = (desplaza = 0) => { const d = new Date((ahoraCol() + desplaza * 86400) * 1000); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
 const lunesDe = s => { const d = new Date((s * 604800 + 4 * 86400) * 1000); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
-const JUEGOS = ["rana", "bolirana", "tejo"];
+const JUEGOS = ["tejo", "rana", "bolirana"];     // (el mismo orden del juego: Torneo.JUEGOS)
 const nombreJuego = j => ({rana: "Rana", bolirana: "Bolirana", tejo: "Tejo"})[j] || j;
 const ordenar = l => l.sort((a, b) => (b.p - a.p) || (a.t - b.t));
 const fmtT = ms => `${(ms / 1000).toFixed(1)} s`;
