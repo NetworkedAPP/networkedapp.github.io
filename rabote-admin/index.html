@@ -79,7 +79,7 @@ onAuthStateChanged(auth, async u => {
   document.getElementById('quien').textContent = u ? (u.displayName || u.email) : 'Sin entrar';
   if (!u) return;
   document.getElementById('uid').textContent = u.uid;
-  try { await get(ref(db, 'admin/' + u.uid)); const s = await get(ref(db, 'admin/' + u.uid)); document.getElementById('permiso').innerHTML = s.val() === true ? '<span class="tag ok">Eres administrador</span>' : '<span class="tag no">Todavía sin permisos</span>'; }
+  try { await get(ref(db, 'admin_prueba')); document.getElementById('permiso').innerHTML = '<span class="tag ok">✅ Eres administrador</span>'; }
   catch (e) { document.getElementById('permiso').innerHTML = '<span class="tag no">Todavía sin permisos</span>'; }
 });
 </script><script>
