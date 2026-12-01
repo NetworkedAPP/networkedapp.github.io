@@ -383,12 +383,16 @@ $("tabla").onclick = async e => {
 async function cargarLocales() {
   try {
     const v = await leer("locales") || {}, a = Date.now();
-    const l = Object.entries(v).filter(([, t]) => t && t.fin > a - 7 * 86400000).sort((x, y) => y[1].ini - x[1].ini);
+    const l = Object.entries(v).filter(([, t]) => t && t.fin > a - 30 * 86400000).sort((x, y) => y[1].ini - x[1].ini);
     const est = t => t.ini > a ? '<span class="tag pr">Próximo</span>' : t.fin > a ? '<span class="tag ok">En juego</span>' : '<span class="tag no">Terminó</span>';
-    $("locales").innerHTML = l.length ? "<tr><th>Código</th><th>Nombre</th><th>Juego</th><th>Empieza</th><th>Estado</th><th></th></tr>" + l.map(([c, t]) =>
-      `<tr><td>${esc(t.cd || c)}</td><td>${esc(t.n)}</td><td>${nombreJuego(t.j)}</td><td>${new Date(t.ini).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"})}</td><td>${est(t)}</td><td>${t.fin > a ? `<button class="btn r mini" data-cerrar="${esc(c)}">Terminar ya</button>` : ""}</td></tr>`).join("") : "<tr><td class='muted'>No hay torneos locales en los últimos 7 días.</td></tr>";
+    $("locales").innerHTML = l.length ? "<tr><th>Código</th><th>Nombre</th><th>Juego</th><th>Empieza</th><th>Estado</th><th>⭐ Oficial del Live</th><th></th></tr>" + l.map(([c, t]) =>
+      `<tr><td>${esc(t.cd || c)}</td><td>${esc(t.n)}</td><td>${nombreJuego(t.j)}</td><td>${new Date(t.ini).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"})}</td><td>${est(t)}</td><td><label class="sw" title="Cuenta para el Podio histórico"><input type="checkbox" data-oficial="${esc(c)}" ${t.of ? "checked" : ""}><span></span></label></td><td>${t.fin > a ? `<button class="btn r mini" data-cerrar="${esc(c)}">Terminar ya</button>` : ""}</td></tr>`).join("") : "<tr><td class='muted'>No hay torneos locales en los últimos 30 días.</td></tr>";
   } catch (e) { $("locales").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
 }
+$("locales").onchange = async e => {
+  const o = e.target.closest("[data-oficial]"); if (!o) return;
+  try { await escribir(`locales/${o.dataset.oficial}/of`, o.checked ? true : null); toast(o.checked ? "⭐ Oficial del Live: cuenta para el Podio histórico" : "Ya no es oficial"); } catch (er) { toast("No se pudo: " + er.message, true); o.checked = !o.checked; }
+};
 $("locales").onclick = async e => {
   const b = e.target.closest("[data-cerrar]"); if (!b) return;
   if (!confirm("¿Terminar este torneo ahora?")) return;
