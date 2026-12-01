@@ -329,7 +329,10 @@ $("codigos").onclick = async e => {
 };
 
 // ======================= LIVES, AVISOS Y MODOS (config/)
-const MODOS = [["ranked", "Ranked (multijugador por rango)"], ["retas", "Retas del barrio"], ["torneo_diario", "Torneo Diario"], ["ligas", "Ligas del Torneo Semanal"], ["doble_monedas", "Doble monedas"]];
+// [clave, nombre, encendido si nunca se ha tocado (lo que hace el juego hoy), explicación]
+const MODOS = [["ranked", "Ranked", false, "Partidas por rango. Apagado: el botón dice «Próximamente»."], ["retas", "Retas del barrio", true, "Apagado: se esconden las Retas."],
+  ["torneo_diario", "Torneo Diario", true, "Apagado: se esconde el Torneo Diario."], ["ligas", "Ligas del Torneo Semanal", false, "Encendido: el Semanal se juega por ligas y grupos de 50."],
+  ["doble_monedas", "Doble monedas", false, "Encendido: todas las partidas dan el doble de monedas."]];
 async function cargarConfig() {
   try {
     const c = await leer("config") || {};
@@ -340,10 +343,12 @@ async function cargarConfig() {
     $("aviso-actual").innerHTML = av.t ? `Publicado: <b>${esc(av.t)}</b> (${esc(av.d || "")} a ${esc(av.h || "")}) <button class="btn r mini" id="quitar-aviso">Quitar</button>` : "No hay aviso publicado.";
     if ($("quitar-aviso")) $("quitar-aviso").onclick = async () => { await borrar("config/aviso"); toast("Aviso quitado"); cargarConfig(); };
     const m = c.modos || {};
-    $("modos").innerHTML = MODOS.map(([k, n]) => `<label class="card" style="margin:0;flex:1;min-width:220px;cursor:pointer"><input type="checkbox" data-modo="${k}" ${m[k] ? "checked" : ""}> ${n}</label>`).join("");
+    $("modos").innerHTML = MODOS.map(([k, n, def, x]) => { const on = k in m ? !!m[k] : def; return `<label class="card" style="margin:0;flex:1;min-width:220px;cursor:pointer"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}> <b>${n}</b> <span class="tag ${on ? "ok" : "no"}">${on ? "Encendido" : "Apagado"}</span><br><small class="muted">${x}</small></label>`; }).join("");
   } catch (e) { toast("No se pudo leer la configuración: " + e.message, true); }
 }
-$("modos").onchange = async e => { const k = e.target.dataset.modo; if (!k) return; try { await escribir("config/modos/" + k, e.target.checked); toast(e.target.checked ? "Encendido" : "Apagado"); } catch (er) { toast(er.message, true); } };
+$("modos").onchange = async e => { const k = e.target.dataset.modo; if (!k) return;
+  if (!confirm(`¿${e.target.checked ? "Encender" : "Apagar"} «${MODOS.find(x => x[0] == k)[1]}» para todos los jugadores?`)) { e.target.checked = !e.target.checked; return; }
+  try { await escribir("config/modos/" + k, e.target.checked); toast(e.target.checked ? "Encendido" : "Apagado"); cargarConfig(); } catch (er) { toast(er.message, true); } };
 $("guardar-live").onclick = async () => {
   const ini = new Date($("v-ini").value).getTime();
   if (!$("v-t").value.trim() || !ini) return toast("Pon el título y la hora del live", true);
