@@ -326,7 +326,8 @@ $("jug-stats").onclick = async e => {
 $("recargar").onclick = e => { e.preventDefault(); cargarResumen(); };
 
 // ======================= JUGADORES
-let perfiles = null, bloqueados = {};
+let perfiles = null, bloqueados = {}, etiquetas = {};
+const ETQ = {"": "Sin etiqueta", jefe: "♛ Jefe verdadero", streamer: "● Streamer", negocio: "◆ Dueño de negocio", creador: "★ Creador de contenido", aliado: "✦ Aliado RABOTE", moderador: "✔ Moderador", leyenda: "♛ Leyenda"};
 async function buscar() {
   const q = $("q").value.trim().toLowerCase();
   if (!q) return;
@@ -334,6 +335,7 @@ async function buscar() {
   try {
     if (!perfiles) perfiles = await leer("perfiles") || {};
     bloqueados = await leer("bloqueados").catch(() => ({})) || {};
+    etiquetas = await leer("etiquetas").catch(() => ({})) || {};
     const l = Object.entries(perfiles).filter(([, p]) => String(p.n || "").toLowerCase().includes(q)).slice(0, 20);
     $("resultados").innerHTML = l.length ? l.map(([uid, p]) => fichaJugador(uid, p)).join("") : "<div class='card muted'>No se encontró a nadie con ese nombre.</div>";
   } catch (e) { toast("No se pudo buscar: " + e.message, true); }
@@ -348,6 +350,7 @@ function fichaJugador(uid, p) {
   <table><tr><th>Nivel</th><th>Pase</th><th>Partidas</th><th>Victorias</th><th>Torneos ganados</th><th>Código de amigo</th><th>Última vez</th></tr>
   <tr><td>${p.lv ?? "—"}</td><td>${p.pn ?? 0}/${p.pt ?? "?"} · ${p.so === "ios" ? "iPhone" : "Android"}</td><td>${miles(st.partidas)}</td><td>${miles(st.ganadas)}</td><td>${miles(st.torneos_campeon)}</td><td>${esc(p.cod || "—")}</td><td>${vio}</td></tr></table>
   <p class="muted" style="margin:10px 0 0">${art ? "Artículos — " + esc(art) : "Colección: sale cuando actualice a la 1.0.23"}<br><span style="font-size:12px">Identificador: ${esc(uid)}</span></p>
+  <div class="row" style="margin-top:10px;align-items:center"><span class="muted" style="font-weight:700">🏷️ Etiqueta:</span><select data-etq="${esc(uid)}">${Object.entries(ETQ).map(([k, n]) => `<option value="${k}" ${(etiquetas[uid] || {}).t === k || (!etiquetas[uid] && k === "") ? "selected" : ""}>${n}</option>`).join("")}</select><input data-etqx="${esc(uid)}" maxlength="24" placeholder="Texto propio (opcional)" value="${esc((etiquetas[uid] || {}).x || "")}" style="max-width:220px"><button class="btn g mini" data-etqok="${esc(uid)}">Guardar etiqueta</button></div>
   <div class="row" style="margin-top:10px"><button class="btn am mini" data-regalar="${esc(uid)}" data-n="${esc(p.n)}">🎁 Regalar</button>${bloqueados[uid] ? `<button class="btn s mini" data-desbloquear="${esc(uid)}" data-n="${esc(p.n)}">✅ Desbloquear</button> <span class="tag no">⛔ Bloqueado</span>` : `<button class="btn r mini" data-bloquear="${esc(uid)}" data-n="${esc(p.n)}">⛔ Bloquear (tramposo)</button>`}</div></div>`;
 }
 $("buscar").onclick = buscar; $("q").onkeydown = e => { if (e.key === "Enter") buscar(); };
@@ -543,6 +546,11 @@ async function bloquear(uid, n, luego) {
     bloqueados[uid] = true; toast("⛔ Bloqueado"); luego?.();
   } catch (e) { toast("No se pudo: " + e.message, true); }
 }
+$("resultados").addEventListener("click", async e => {
+  const b = e.target.closest("[data-etqok]"); if (!b) return;
+  const u = b.dataset.etqok, t = document.querySelector(`[data-etq="${u}"]`).value, x = document.querySelector(`[data-etqx="${u}"]`).value.trim().slice(0, 24);
+  try { await escribir("etiquetas/" + u, t ? (x ? {t, x} : {t}) : null); if (t) etiquetas[u] = {t, x}; else delete etiquetas[u]; toast(t ? "🏷️ Etiqueta puesta: la ven en el juego en unos minutos" : "Etiqueta quitada"); } catch (er) { toast("No se pudo: " + er.message, true); }
+});
 $("resultados").onclick = async e => {
   const g = e.target.closest("[data-regalar]");
   if (g) { ver("regalos", [...document.querySelectorAll("nav a")].find(a => a.textContent.includes("Regalos"))); elegidos[g.dataset.regalar] = g.dataset.n; $("g-para").value = "uno"; paraCambio(); pintarElegidos(); return; }
