@@ -123,13 +123,66 @@ textarea{background:var(--f);border:1px solid var(--b);color:var(--t);border-rad
 <div class="row" style="margin-top:6px"><button class="btn r" id="guardar-live">📅 Programar live</button><button class="btn am" id="live-ya">🔴 ¡Estoy en vivo ahora!</button><button class="btn s" id="quitar-live" style="display:none">Quitar el live</button></div>
 </div><div class="cel"><div class="cel-pantalla"><div class="cel-banda" id="pv-live"></div></div><div class="muted" style="text-align:center;font-size:12px;margin-top:6px">Vista previa</div></div></div></div>
 
+</section>
+
+
+<section class="sec" id="s-regalos"><h1>Regalos</h1><div class="sub">Sin códigos: al jugador le aparece una caja de regalo en pantalla y la abre tocándola.</div>
+<div class="pend">⏳ Los jugadores reciben los regalos desde la versión <b>1.0.23</b>. Si mandas uno antes, le llega cuando actualice.</div>
+<div class="card"><h3>Mandar un regalo</h3>
+<div class="row"><div class="f"><label>¿A quién?</label><select id="g-para"><option value="uno">A uno o varios jugadores (directo)</option><option value="todos">A todos</option><option value="android">Solo Android</option><option value="ios">Solo iPhone</option><option value="premium">Solo los del Pase Premium</option><option value="gratis">Solo los del pase gratis</option></select></div></div>
+<div id="g-directo"><br><div class="row"><div class="f" style="flex:2"><label>Buscar jugador por nombre</label><input id="g-q" placeholder="Ej: Leidy"></div><button class="btn s" id="g-buscar">Buscar</button></div>
+<div id="g-res" style="margin-top:8px"></div><div id="g-sel" style="margin-top:8px"></div></div>
+<div id="g-masivo" style="display:none"><br><div class="row"><div class="f"><label>Desde</label><input type="date" id="g-d"></div><div class="f"><label>Hasta (incluido)</label><input type="date" id="g-h"></div></div><p class="muted" style="margin:6px 0 0">A cada jugador le sale una sola vez, cuando abra el juego entre esas fechas.</p></div><br>
+<div class="f"><label>Mensaje de la caja</label><input id="g-msg" maxlength="70" placeholder="¡Gracias por acompañarnos en el live!"></div><br>
+<div class="row"><div class="f"><label>Monedas</label><input id="g-mon" type="number" value="0" min="0" max="100000"></div><div class="f"><label>Tapas</label><input id="g-tap" type="number" value="0" min="0" max="1000"></div>
+<div class="f" style="flex:2"><label>Artículo (opcional)</label><select id="g-item"><option value="">— ninguno —</option></select></div>
+<div class="f"><label>¿Por cuántos días?</label><select id="g-dias"><option value="0">Para siempre</option><option value="1">1 día</option><option value="3">3 días</option><option value="7" selected>7 días</option><option value="15">15 días</option><option value="30">30 días</option></select></div></div><br>
+<div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="g-sa"> Sin anuncios</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="g-pase"> Pase premium</label><button class="btn am" id="g-mandar">🎁 Mandar regalo</button></div></div>
+<div class="grid2"><div class="card"><h3>Regalos a todos / a grupos</h3><table id="g-masivos"></table></div><div class="card"><h3>Regalos directos sin abrir</h3><table id="g-pend"></table></div></div></section>
+
+<section class="sec" id="s-novedades"><h1>Novedades</h1><div class="sub">Tarjetas que salen primero en la pantalla de Novedades (Eventos) del juego.</div>
+<div class="pend">⏳ Se ven desde la versión <b>1.0.23</b>.</div>
+<div class="card"><h3>Nueva tarjeta</h3>
+<div class="row"><div class="f"><label>Etiqueta de arriba</label><input id="n-etq" maxlength="14" value="¡NUEVO!"></div><div class="f" style="flex:2"><label>Título</label><input id="n-t" maxlength="40" placeholder="Torneo Navideño"></div><div class="f"><label>Ícono</label><select id="n-icono"><option value="">Ninguno</option><option value="trofeo">Trofeo</option><option value="rana">Rana</option><option value="bolirana">Bolirana</option><option value="tejo">Tejo</option></select></div></div><br>
+<div class="f"><label>Texto</label><textarea id="n-x" rows="4" maxlength="400"></textarea></div><br>
+<div class="row"><div class="f"><label>Texto del botón (opcional)</label><input id="n-b" maxlength="22" placeholder="Ver la tienda"></div><div class="f"><label>El botón lleva a</label><select id="n-u"><option value="tienda">La Tienda</option><option value="torneos">Torneos</option><option value="ruleta">La Ruleta</option><option value="url">Un enlace…</option></select></div><div class="f" style="flex:2"><label>Enlace (si elegiste enlace)</label><input id="n-url" placeholder="https://..."></div></div><br>
+<div class="row"><div class="f"><label>Color</label><select id="n-tema"><option value="oro">Dorado</option><option value="verde">Verde</option><option value="rojo">Rojo</option><option value="morado">Morado</option><option value="azul">Azul</option></select></div><div class="f"><label>Orden (1 = primera)</label><input id="n-orden" type="number" value="1" min="1"></div><div class="f"><label>Desde</label><input type="date" id="n-d"></div><div class="f"><label>Hasta (incluido)</label><input type="date" id="n-h"></div><button class="btn g" id="n-guardar">📰 Publicar</button></div></div>
+<div class="card"><h3>Tarjetas publicadas</h3><table id="n-lista"></table></div></section>
+
+<section class="sec" id="s-tienda"><h1>Tienda</h1><div class="sub">Pon artículos en venta, cambia precios o haz descuentos por unos días, sin actualizar el juego.</div>
+<div class="pend">⏳ Funciona desde la versión <b>1.0.23</b>.</div>
+<div class="card"><h3>Programar una venta</h3>
+<div class="row"><div class="f" style="flex:2"><label>Artículo</label><select id="t-item"></select></div><div class="f"><label>Precio en monedas (0 = el de siempre)</label><input id="t-p" type="number" value="0" min="0"></div><div class="f"><label>Descuento %</label><input id="t-desc" type="number" value="0" min="0" max="90"></div></div><br>
+<div class="row"><div class="f"><label>Desde</label><input type="date" id="t-d"></div><div class="f"><label>Hasta (incluido)</label><input type="date" id="t-h"></div><button class="btn am" id="t-guardar">🛒 Guardar</button></div>
+<p class="muted" style="margin:10px 0 0">Si le pones precio, el artículo <b>aparece en la Tienda</b> aunque esté oculto (sirve para lanzar algo nuevo un día exacto). El descuento baja el precio que tenga.</p></div>
+<div class="card"><h3>Ventas programadas</h3><table id="t-lista"></table></div></section>
+
+<section class="sec" id="s-control"><h1>Control del juego</h1><div class="sub">Interruptores, mantenimiento, versión mínima y el canal de WhatsApp. Todo al instante.</div>
 <div class="card"><h3>🎮 Interruptores del juego</h3>
 <p class="muted" style="margin:-4px 0 14px">Prende o apaga partes del juego para <b>todos los jugadores</b> al instante, sin actualizar. Toca el interruptor y confirma.</p>
-<div class="modos" id="modos"></div></div></section>
-
+<div class="modos" id="modos"></div></div>
+<div class="grid2"><div class="card"><h3>📢 Canal de WhatsApp</h3><p class="muted" style="margin:-4px 0 12px">La tarjeta que invita al canal al abrir el juego (una vez al día, hasta que toquen «Unirme»). Actualiza aquí cuántos seguidores van.</p>
+<div class="row"><div class="f"><label>Seguidores ahora</label><input id="w-actual" type="number" min="0" value="0"></div><div class="f"><label>Meta</label><input id="w-meta" type="number" min="1" value="200"></div></div><br>
+<div class="f"><label>Qué pasa si llegan a la meta (sigue a «Si llegamos a 200, …»)</label><input id="w-premio" maxlength="90"></div><br>
+<div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="w-on" checked> Mostrar la tarjeta</label><button class="btn g" id="w-guardar">Guardar</button></div></div>
+<div class="card"><h3>🛠️ Mantenimiento</h3><p class="muted" style="margin:-4px 0 12px">Mientras esté prendido, nadie puede jugar: ven tu mensaje. Quien está en una partida la termina primero.</p>
+<div class="f"><label>Mensaje</label><input id="m-msg" maxlength="90" placeholder="Estamos mejorando RABOTE. Volvemos en un rato"></div><br>
+<div class="row"><span id="m-estado" class="muted"></span><button class="btn r" id="m-on">Prender mantenimiento</button><button class="btn s" id="m-off">Apagar</button></div></div></div>
+<div class="card"><h3>📱 Redes de Don Ranón (tarjeta de Novedades)</h3><p class="muted" style="margin:-4px 0 12px">Cada red con su meta. Actualiza los seguidores cuando quieras; al llenar una meta la tarjeta dice «¡META CUMPLIDA!». El WhatsApp toma los números del canal de arriba.</p>
+<div class="row"><div class="f"><label>TikTok ahora</label><input id="r-tiktok-a" type="number" min="0"></div><div class="f"><label>TikTok meta</label><input id="r-tiktok-m" type="number" min="1"></div>
+<div class="f"><label>Instagram ahora</label><input id="r-instagram-a" type="number" min="0"></div><div class="f"><label>Instagram meta</label><input id="r-instagram-m" type="number" min="1"></div>
+<div class="f"><label>YouTube ahora</label><input id="r-youtube-a" type="number" min="0"></div><div class="f"><label>YouTube meta</label><input id="r-youtube-m" type="number" min="1"></div></div><br>
+<div class="f"><label>Texto de la tarjeta</label><input id="r-premio" maxlength="90"></div><br>
+<div class="row"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="r-on" checked> Mostrar la tarjeta</label><button class="btn g" id="r-guardar">Guardar</button></div></div>
+<div class="card"><h3>⬆️ Versión mínima obligatoria</h3><p class="muted" style="margin:-4px 0 12px">Quien tenga una versión más vieja <b>no puede jugar</b> hasta actualizar (úsalo si una versión tiene un error grave). Es el número de la versión: 1.0.23 = <b>23</b>. Pon 0 para no obligar.</p>
+<div class="row"><div class="f"><label>Android (mínimo)</label><input id="vm-and" type="number" min="0" value="0"></div><div class="f"><label>iPhone (mínimo)</label><input id="vm-ios" type="number" min="0" value="0"></div><button class="btn am" id="vm-guardar">Guardar</button></div></div></section>
 <section class="sec" id="s-compras"><h1>Compras y reembolsos</h1><div class="sub">Cada compra queda con su jugador y su número de orden</div>
 <div class="pend">⏳ El juego empieza a registrar las compras desde la versión <b>1.0.23</b>. Las compras anteriores solo están en Play Console.</div>
-<div class="card"><table id="compras"><tr><td class="muted">Todavía no hay compras registradas.</td></tr></table></div></section>
+<div class="card"><table id="compras"><tr><td class="muted">Cargando…</td></tr></table></div>
+<div class="card" id="q-caja" style="display:none"><h3 id="q-tit">Quitar lo comprado</h3><p class="muted" style="margin:-4px 0 12px">Cuando el jugador abra el juego se le quita esto (sin caja de regalo, solo un aviso corto). Revisa antes en Play Console que sí pidió el reembolso.</p>
+<div class="row"><div class="f"><label>Tapas a quitar</label><input id="q-tap" type="number" min="0" value="0"></div><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="q-sa"> Quitar Sin anuncios</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="q-pase"> Quitar Pase premium</label></div><br>
+<div class="f"><label>Artículos a quitar (Ctrl + clic para elegir varios)</label><select id="q-items" multiple size="6"></select></div><br>
+<div class="row"><button class="btn r" id="q-ok">Quitar ahora</button><button class="btn s" id="q-cancelar">Cancelar</button></div></div></section>
 </main></div><div id="toast"></div>
 
 <script type="module">
@@ -174,13 +227,13 @@ const ordenar = l => l.sort((a, b) => (b.p - a.p) || (a.t - b.t));
 const fmtT = ms => `${(ms / 1000).toFixed(1)} s`;
 
 // --- menú
-const S = [["resumen","📊 Resumen"],["jugadores","👤 Jugadores"],["torneos","🏆 Torneos"],["crear","➕ Crear torneo"],["codigos","🎁 Códigos"],["lives","🔴 Lives y avisos"],["compras","💳 Compras"]];
+const S = [["resumen","📊 Resumen"],["jugadores","👤 Jugadores"],["torneos","🏆 Torneos"],["crear","➕ Crear torneo"],["regalos","🎁 Regalos"],["codigos","🎟️ Códigos"],["lives","🔴 Lives y avisos"],["novedades","📰 Novedades"],["tienda","🛒 Tienda"],["control","⚙️ Control del juego"],["compras","💳 Compras"]];
 S.forEach(([k, t], i) => { const a = document.createElement("a"); a.textContent = t; if (!i) a.className = "on"; a.onclick = () => ver(k, a); $("nav").appendChild(a); });
 const cargados = {};
 function ver(k, a) {
   document.querySelectorAll(".sec").forEach(s => s.classList.toggle("on", s.id == "s-" + k));
   document.querySelectorAll("nav a").forEach(x => x.classList.toggle("on", x == a));
-  if (!cargados[k]) { cargados[k] = true; ({torneos: cargarTorneos, crear: prepararCrear, codigos: cargarCodigos, lives: cargarConfig})[k]?.(); }
+  if (!cargados[k]) { cargados[k] = true; ({torneos: cargarTorneos, crear: prepararCrear, codigos: cargarCodigos, lives: cargarConfig, regalos: cargarRegalos, novedades: cargarNovedades, tienda: cargarTienda, control: cargarControl, compras: cargarCompras})[k]?.(); }
 }
 
 // --- entrar
@@ -244,13 +297,14 @@ $("jug-stats").onclick = async e => {
 $("recargar").onclick = e => { e.preventDefault(); cargarResumen(); };
 
 // ======================= JUGADORES
-let perfiles = null;
+let perfiles = null, bloqueados = {};
 async function buscar() {
   const q = $("q").value.trim().toLowerCase();
   if (!q) return;
   $("buscar").disabled = true;
   try {
     if (!perfiles) perfiles = await leer("perfiles") || {};
+    bloqueados = await leer("bloqueados").catch(() => ({})) || {};
     const l = Object.entries(perfiles).filter(([, p]) => String(p.n || "").toLowerCase().includes(q)).slice(0, 20);
     $("resultados").innerHTML = l.length ? l.map(([uid, p]) => fichaJugador(uid, p)).join("") : "<div class='card muted'>No se encontró a nadie con ese nombre.</div>";
   } catch (e) { toast("No se pudo buscar: " + e.message, true); }
@@ -264,7 +318,8 @@ function fichaJugador(uid, p) {
   return `<div class="card"><h3>${esc(p.n)} ${p.pp ? '<span class="tag pr">★ Pase Premium</span>' : '<span class="tag no">Pase gratis</span>'}</h3>
   <table><tr><th>Nivel</th><th>Pase</th><th>Partidas</th><th>Victorias</th><th>Torneos ganados</th><th>Código de amigo</th><th>Última vez</th></tr>
   <tr><td>${p.lv ?? "—"}</td><td>${p.pn ?? 0}/${p.pt ?? "?"} · ${p.so === "ios" ? "iPhone" : "Android"}</td><td>${miles(st.partidas)}</td><td>${miles(st.ganadas)}</td><td>${miles(st.torneos_campeon)}</td><td>${esc(p.cod || "—")}</td><td>${vio}</td></tr></table>
-  <p class="muted" style="margin:10px 0 0">${art ? "Artículos — " + esc(art) : "Colección: sale cuando actualice a la 1.0.23"}<br><span style="font-size:12px">Identificador: ${esc(uid)}</span></p></div>`;
+  <p class="muted" style="margin:10px 0 0">${art ? "Artículos — " + esc(art) : "Colección: sale cuando actualice a la 1.0.23"}<br><span style="font-size:12px">Identificador: ${esc(uid)}</span></p>
+  <div class="row" style="margin-top:10px"><button class="btn am mini" data-regalar="${esc(uid)}" data-n="${esc(p.n)}">🎁 Regalar</button>${bloqueados[uid] ? `<button class="btn s mini" data-desbloquear="${esc(uid)}" data-n="${esc(p.n)}">✅ Desbloquear</button> <span class="tag no">⛔ Bloqueado</span>` : `<button class="btn r mini" data-bloquear="${esc(uid)}" data-n="${esc(p.n)}">⛔ Bloquear (tramposo)</button>`}</div></div>`;
 }
 $("buscar").onclick = buscar; $("q").onkeydown = e => { if (e.key === "Enter") buscar(); };
 
@@ -286,11 +341,12 @@ async function verTabla() {
   try {
     const l = ordenar(Object.entries(await leer(base) || {}).map(([uid, x]) => ({uid, ...x})));
     $("tabla").innerHTML = l.length ? "<tr><th>#</th><th>Jugador</th><th>Puntos</th><th>Tiempo</th><th></th></tr>" + l.map((x, i) =>
-      `<tr><td>${["🥇","🥈","🥉"][i] || i + 1}</td><td>${esc(x.n)}</td><td>${miles(x.p)}</td><td>${fmtT(x.t)}</td><td><button class="btn r mini" data-quitar="${base}/${esc(x.uid)}" data-n="${esc(x.n)}">Quitar</button></td></tr>`).join("") : "<tr><td class='muted'>Nadie jugó.</td></tr>";
+      `<tr><td>${["🥇","🥈","🥉"][i] || i + 1}</td><td>${esc(x.n)}</td><td>${miles(x.p)}</td><td>${fmtT(x.t)}</td><td><button class="btn r mini" data-quitar="${base}/${esc(x.uid)}" data-n="${esc(x.n)}">Quitar</button> <button class="btn s mini" data-bloquear="${esc(x.uid)}" data-n="${esc(x.n)}">⛔ Bloquear</button></td></tr>`).join("") : "<tr><td class='muted'>Nadie jugó.</td></tr>";
   } catch (e) { $("tabla").innerHTML = `<tr><td class='muted'>No se pudo cargar: ${esc(e.message)}</td></tr>`; }
 }
 $("ver-tabla").onclick = verTabla;
 $("tabla").onclick = async e => {
+  const bl = e.target.closest("[data-bloquear]"); if (bl) return bloquear(bl.dataset.bloquear, bl.dataset.n, verTabla);
   const b = e.target.closest("[data-quitar]"); if (!b) return;
   if (!confirm(`¿Quitar a ${b.dataset.n} de esta tabla? (Por ejemplo, si hizo trampa)`)) return;
   try { await borrar(b.dataset.quitar); toast("Quitado de la tabla"); verTabla(); } catch (er) { toast("No se pudo: " + er.message, true); }
@@ -331,7 +387,7 @@ let articulos = [];
 fetch("articulos.json").then(r => r.json()).then(l => {
   articulos = l; const tipos = {argolla: "Argollas", bola: "Bolas", tejo: "Tejos", estela: "Estelas", pista: "Pistas", marco: "Marcos", titulo: "Títulos", pieza: "Personaje", mesa_rana: "Mesas de Rana", mesa_bolirana: "Mesas de Bolirana"};
   const grupos = {}; l.forEach(a => (grupos[a.t] = grupos[a.t] || []).push(a));
-  Object.entries(grupos).forEach(([t, g]) => { const og = document.createElement("optgroup"); og.label = tipos[t] || t; g.forEach(a => { const o = document.createElement("option"); o.value = a.id; o.textContent = a.n; og.appendChild(o); }); $("c-item").appendChild(og); });
+  Object.entries(grupos).forEach(([t, g]) => { const og = document.createElement("optgroup"); og.label = tipos[t] || t; g.forEach(a => { const o = document.createElement("option"); o.value = a.id; o.textContent = a.n; og.appendChild(o); }); for (const id of ["c-item", "g-item", "t-item", "q-items"]) $(id).appendChild(og.cloneNode(true)); });
 });
 const nombreArt = id => (articulos.find(a => a.id == id) || {}).n || id;
 const codigoAzar = () => { const L = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "RB"; for (let i = 0; i < 6; i++) s += L[Math.floor(Math.random() * L.length)]; return s; };
@@ -416,10 +472,7 @@ async function cargarConfig() {
     if (lv.ini && !cargarConfig._lv) { cargarConfig._lv = 1; $("v-t").value = lv.t || ""; $("v-url").value = lv.url || ""; if (lv.plat) $("v-plat").value = lv.plat; const d = new Date(lv.ini); $("v-ini").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); $("v-dur").value = String(Math.round((lv.fin - lv.ini) / 60000)); }
     if (!$("a-d").value) $("a-d").value = hoy;
     vistaAviso(); vistaLive();
-    const m = c.modos || {};
-    $("modos").innerHTML = MODOS.map(([k, ic, n, def, si, no]) => { const on = k in m ? !!m[k] : def;
-      return `<div class="modo ${on ? "on" : ""}"><div class="ico">${ic}</div><div class="tx"><h4>${n}</h4><p>${on ? si : no}</p><span class="est">${on ? "● ENCENDIDO" : "○ APAGADO"}</span></div>
-      <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; }).join("");
+
   } catch (e) { toast("No se pudo leer la configuración: " + e.message, true); }
 }
 $("quitar-aviso").onclick = async () => { if (!confirm("¿Quitar el aviso? Ya no le saldrá a nadie.")) return; await borrar("config/aviso"); cargarConfig._av = 0; toast("Aviso quitado"); cargarConfig(); };
@@ -432,7 +485,7 @@ async function guardarLive(ini) {
 $("modos").onchange = async e => { const k = e.target.dataset.modo; if (!k) return;
   const md = MODOS.find(x => x[0] == k);
   if (!confirm(`¿${e.target.checked ? "ENCENDER" : "APAGAR"} «${md[2]}» para todos los jugadores?\n\nQué va a pasar: ${e.target.checked ? md[4] : md[5]}`)) { e.target.checked = !e.target.checked; return; }
-  try { await escribir("config/modos/" + k, e.target.checked); toast(e.target.checked ? "Encendido" : "Apagado"); cargarConfig(); } catch (er) { toast(er.message, true); } };
+  try { await escribir("config/modos/" + k, e.target.checked); toast(e.target.checked ? "Encendido" : "Apagado"); cargarControl(); } catch (er) { toast(er.message, true); } };
 $("guardar-live").onclick = () => { const ini = new Date($("v-ini").value).getTime(); if (!ini) return toast("Elige cuándo empieza", true); guardarLive(ini); };
 $("live-ya").onclick = () => guardarLive(Date.now());
 $("guardar-aviso").onclick = async () => {
@@ -440,5 +493,199 @@ $("guardar-aviso").onclick = async () => {
   if ($("a-u").value.trim() && !/^https?:\/\//.test($("a-u").value.trim())) return toast("El enlace debe empezar con https://", true);
   if ($("a-h").value && $("a-d").value && $("a-h").value < $("a-d").value) return toast("La fecha 'Hasta' es antes de 'Desde'", true);
   try { await escribir("config/aviso", {id: Date.now(), t: $("a-t").value.trim(), x: $("a-x").value.trim(), b: $("a-b").value.trim(), u: $("a-u").value.trim(), tema: $("a-tema").value, frec: $("a-frec").value, d: $("a-d").value, h: $("a-h").value}); toast("📣 Aviso publicado"); cargarConfig(); } catch (e) { toast(e.message, true); }
+};
+
+// ======================= BLOQUEAR
+async function bloquear(uid, n, luego) {
+  if (!confirm(`¿Bloquear a ${n}?\n\nYa no podrá subir puntajes a ningún torneo (Semanal, Diario ni Locales) y se borra de las tablas de esta semana y de hoy.`)) return;
+  try {
+    await escribir("bloqueados/" + uid, {n: n || "", u: Date.now()});
+    await Promise.allSettled([borrar(`torneos/${semana()}/${uid}`), borrar(`retos/${diaId()}/${uid}`)]);
+    bloqueados[uid] = true; toast("⛔ Bloqueado"); luego?.();
+  } catch (e) { toast("No se pudo: " + e.message, true); }
+}
+$("resultados").onclick = async e => {
+  const g = e.target.closest("[data-regalar]");
+  if (g) { ver("regalos", [...document.querySelectorAll("nav a")].find(a => a.textContent.includes("Regalos"))); elegidos[g.dataset.regalar] = g.dataset.n; $("g-para").value = "uno"; paraCambio(); pintarElegidos(); return; }
+  const bl = e.target.closest("[data-bloquear]"); if (bl) return bloquear(bl.dataset.bloquear, bl.dataset.n, buscar);
+  const db = e.target.closest("[data-desbloquear]"); if (!db) return;
+  if (!confirm(`¿Desbloquear a ${db.dataset.n}?`)) return;
+  try { await borrar("bloqueados/" + db.dataset.desbloquear); delete bloqueados[db.dataset.desbloquear]; toast("Desbloqueado"); buscar(); } catch (er) { toast(er.message, true); }
+};
+
+// ======================= REGALOS
+const elegidos = {};
+const hoyCol = () => new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+function paraCambio() { const uno = $("g-para").value == "uno"; $("g-directo").style.display = uno ? "block" : "none"; $("g-masivo").style.display = uno ? "none" : "block"; }
+$("g-para").onchange = paraCambio;
+function pintarElegidos() {
+  const l = Object.entries(elegidos);
+  $("g-sel").innerHTML = l.length ? "<b>Para:</b> " + l.map(([u, n]) => `<span class="tag pr" style="cursor:pointer" data-sacar="${esc(u)}">${esc(n)} ✕</span>`).join(" ") : "<span class='muted'>Busca y elige a quién le llega.</span>";
+}
+$("g-sel").onclick = e => { const t = e.target.closest("[data-sacar]"); if (t) { delete elegidos[t.dataset.sacar]; pintarElegidos(); } };
+async function buscarRegalo() {
+  const q = $("g-q").value.trim().toLowerCase(); if (!q) return;
+  try {
+    if (!perfiles) perfiles = await leer("perfiles") || {};
+    const l = Object.entries(perfiles).filter(([, p]) => String(p.n || "").toLowerCase().includes(q)).slice(0, 12);
+    $("g-res").innerHTML = l.length ? l.map(([u, p]) => `<button class="btn s mini" data-elegir="${esc(u)}" data-n="${esc(p.n)}" style="margin:2px">+ ${esc(p.n)} · Nv ${p.lv ?? "?"}</button>`).join("") : "<span class='muted'>Nadie con ese nombre.</span>";
+  } catch (e) { toast(e.message, true); }
+}
+$("g-buscar").onclick = buscarRegalo; $("g-q").onkeydown = e => { if (e.key === "Enter") buscarRegalo(); };
+$("g-res").onclick = e => { const b = e.target.closest("[data-elegir]"); if (b) { elegidos[b.dataset.elegir] = b.dataset.n; pintarElegidos(); } };
+function premioTexto(d) { return [d.monedas ? miles(d.monedas) + " monedas" : "", d.tapas ? d.tapas + " tapas" : "", d.item ? nombreArt(d.item) + (d.dias ? ` (${d.dias} días)` : "") : "", d.sin_anuncios ? "Sin anuncios" : "", d.pase ? "Pase premium" : ""].filter(Boolean).join(" + "); }
+$("g-mandar").onclick = async () => {
+  const d = {msg: $("g-msg").value.trim().slice(0, 70), monedas: Math.max(0, Math.min(100000, parseInt($("g-mon").value) || 0)), tapas: Math.max(0, Math.min(1000, parseInt($("g-tap").value) || 0)), creado: Date.now()};
+  if ($("g-item").value) { d.item = $("g-item").value; d.dias = parseInt($("g-dias").value) || 0; }
+  if ($("g-sa").checked) d.sin_anuncios = true;
+  if ($("g-pase").checked) d.pase = true;
+  if (!d.monedas && !d.tapas && !d.item && !d.sin_anuncios && !d.pase) return toast("El regalo no tiene nada todavía", true);
+  const para = $("g-para").value, id = "r" + Date.now().toString(36);
+  try {
+    if (para == "uno") {
+      const l = Object.keys(elegidos); if (!l.length) return toast("Elige al menos un jugador", true);
+      if (!confirm(`¿Mandar ${premioTexto(d)} a ${l.length} jugador(es)?`)) return;
+      await Promise.all(l.map(u => escribir(`premios/${u}/${id}`, d)));
+      l.forEach(u => delete elegidos[u]); pintarElegidos(); toast(`🎁 Regalo enviado a ${l.length}`);
+    } else {
+      d.para = para; d.d = $("g-d").value || hoyCol(); d.h = $("g-h").value;
+      if (d.h && d.h < d.d) return toast("La fecha 'Hasta' es antes de 'Desde'", true);
+      if (!confirm(`¿Mandar ${premioTexto(d)} a ${$("g-para").selectedOptions[0].textContent.toLowerCase()}?`)) return;
+      await escribir("config/regalos/" + id, d); toast("🎁 Regalo programado");
+    }
+    cargarRegalos();
+  } catch (e) { toast("No se pudo: " + e.message, true); }
+};
+async function cargarRegalos() {
+  pintarElegidos(); if (!$("g-d").value) $("g-d").value = hoyCol();
+  const PARA = {todos: "Todos", android: "Android", ios: "iPhone", premium: "Pase Premium", gratis: "Pase gratis"};
+  try {
+    const m = await leer("config/regalos") || {};
+    const l = Object.entries(m).sort((a, b) => (b[1].creado || 0) - (a[1].creado || 0));
+    $("g-masivos").innerHTML = l.length ? "<tr><th>Para</th><th>Regalo</th><th>Fechas</th><th></th></tr>" + l.map(([k, d]) => `<tr><td>${PARA[d.para] || d.para}</td><td>${esc(premioTexto(d))}<br><span class="muted">${esc(d.msg || "")}</span></td><td>${esc(d.d || "")}${d.h ? " al " + esc(d.h) : ""}</td><td><button class="btn r mini" data-borrar-reg="${esc(k)}">Quitar</button></td></tr>`).join("") : "<tr><td class='muted'>No hay.</td></tr>";
+  } catch (e) { $("g-masivos").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
+  try {
+    const p = await leer("premios") || {};
+    if (!perfiles) perfiles = await leer("perfiles") || {};
+    const l = []; Object.entries(p).forEach(([u, r]) => Object.entries(r || {}).forEach(([k, d]) => l.push([u, k, d])));
+    $("g-pend").innerHTML = l.length ? "<tr><th>Jugador</th><th>Regalo</th><th></th></tr>" + l.map(([u, k, d]) => `<tr><td>${esc((perfiles[u] || {}).n || u.slice(0, 8))}</td><td>${d.quitar ? "↩️ Quitar compra" : esc(premioTexto(d))}</td><td><button class="btn r mini" data-borrar-dir="${esc(u)}/${esc(k)}">Cancelar</button></td></tr>`).join("") : "<tr><td class='muted'>Todos los regalos ya se abrieron.</td></tr>";
+  } catch (e) { $("g-pend").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
+}
+$("g-masivos").onclick = async e => { const b = e.target.closest("[data-borrar-reg]"); if (!b || !confirm("¿Quitar este regalo? A quien no lo haya abierto ya no le llega.")) return; await borrar("config/regalos/" + b.dataset.borrarReg); toast("Quitado"); cargarRegalos(); };
+$("g-pend").onclick = async e => { const b = e.target.closest("[data-borrar-dir]"); if (!b || !confirm("¿Cancelar este regalo?")) return; await borrar("premios/" + b.dataset.borrarDir); toast("Cancelado"); cargarRegalos(); };
+
+// ======================= NOVEDADES
+$("n-guardar").onclick = async () => {
+  if (!$("n-t").value.trim()) return toast("Ponle un título", true);
+  const u = $("n-u").value == "url" ? $("n-url").value.trim() : $("n-u").value;
+  if ($("n-b").value.trim() && $("n-u").value == "url" && !/^https?:\/\//.test(u)) return toast("El enlace debe empezar con https://", true);
+  const d = {etq: $("n-etq").value.trim(), t: $("n-t").value.trim(), x: $("n-x").value.trim(), b: $("n-b").value.trim(), u, tema: $("n-tema").value, icono: $("n-icono").value, orden: parseInt($("n-orden").value) || 1, d: $("n-d").value || hoyCol(), h: $("n-h").value, creado: Date.now()};
+  if (d.h && d.h < d.d) return toast("La fecha 'Hasta' es antes de 'Desde'", true);
+  try { await escribir("config/novedades/n" + Date.now().toString(36), d); toast("📰 Publicada"); $("n-t").value = $("n-x").value = $("n-b").value = ""; cargarNovedades(); } catch (e) { toast(e.message, true); }
+};
+async function cargarNovedades() {
+  if (!$("n-d").value) $("n-d").value = hoyCol();
+  try {
+    const v = await leer("config/novedades") || {}, h = hoyCol();
+    const l = Object.entries(v).sort((a, b) => (a[1].orden || 0) - (b[1].orden || 0));
+    $("n-lista").innerHTML = l.length ? "<tr><th>#</th><th>Título</th><th>Botón</th><th>Fechas</th><th></th></tr>" + l.map(([k, d]) => `<tr><td>${d.orden || ""}</td><td><b style="color:${TEMAS[d.tema] || ""}">${esc(d.t)}</b><br><span class="muted">${esc((d.x || "").slice(0, 80))}</span></td><td>${esc(d.b || "—")}${d.b ? " → " + esc(d.u) : ""}</td><td>${esc(d.d || "")}${d.h ? " al " + esc(d.h) : ""} ${(!d.h || d.h >= h) && (!d.d || d.d <= h) ? '<span class="tag ok">Se ve</span>' : '<span class="tag no">No se ve</span>'}</td><td><button class="btn r mini" data-borrar-nov="${esc(k)}">Quitar</button></td></tr>`).join("") : "<tr><td class='muted'>No hay tarjetas del panel.</td></tr>";
+  } catch (e) { $("n-lista").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
+}
+$("n-lista").onclick = async e => { const b = e.target.closest("[data-borrar-nov]"); if (!b || !confirm("¿Quitar esta tarjeta?")) return; await borrar("config/novedades/" + b.dataset.borrarNov); toast("Quitada"); cargarNovedades(); };
+
+// ======================= TIENDA
+$("t-guardar").onclick = async () => {
+  const id = $("t-item").value, d = {p: Math.max(0, parseInt($("t-p").value) || 0), desc: Math.max(0, Math.min(90, parseInt($("t-desc").value) || 0)), d: $("t-d").value || hoyCol(), h: $("t-h").value};
+  if (!id) return toast("Elige el artículo", true);
+  if (!d.p && !d.desc) return toast("Ponle un precio o un descuento", true);
+  if (d.h && d.h < d.d) return toast("La fecha 'Hasta' es antes de 'Desde'", true);
+  try { await escribir("config/tienda/" + id, d); toast("🛒 Guardado"); cargarTienda(); } catch (e) { toast(e.message, true); }
+};
+async function cargarTienda() {
+  if (!$("t-d").value) $("t-d").value = hoyCol();
+  try {
+    const v = await leer("config/tienda") || {}, h = hoyCol();
+    const l = Object.entries(v);
+    $("t-lista").innerHTML = l.length ? "<tr><th>Artículo</th><th>Precio</th><th>Descuento</th><th>Fechas</th><th></th></tr>" + l.map(([k, d]) => `<tr><td>${esc(nombreArt(k))}</td><td>${d.p ? miles(d.p) + " monedas" : "El de siempre"}</td><td>${d.desc ? d.desc + "%" : "—"}</td><td>${esc(d.d || "")}${d.h ? " al " + esc(d.h) : ""} ${(!d.h || d.h >= h) && (!d.d || d.d <= h) ? '<span class="tag ok">Activa</span>' : '<span class="tag no">Inactiva</span>'}</td><td><button class="btn r mini" data-borrar-t="${esc(k)}">Quitar</button></td></tr>`).join("") : "<tr><td class='muted'>No hay ventas programadas.</td></tr>";
+  } catch (e) { $("t-lista").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
+}
+$("t-lista").onclick = async e => { const b = e.target.closest("[data-borrar-t]"); if (!b || !confirm("¿Quitar esta venta? El artículo vuelve a como estaba.")) return; await borrar("config/tienda/" + b.dataset.borrarT); toast("Quitada"); cargarTienda(); };
+
+// ======================= CONTROL
+async function cargarControl() {
+  try {
+    const c = await leer("config") || {};
+    const w = c.canal || {};
+    $("w-actual").value = w.actual || 0; $("w-meta").value = w.meta || 200; $("w-premio").value = w.premio || "haremos un LIVE ESPECIAL y regalaremos muchas cosas para todos"; $("w-on").checked = w.on !== false;
+    const rd = c.redes || {}, MET = {tiktok: 1000, instagram: 500, youtube: 500};
+    for (const k in MET) { $(`r-${k}-a`).value = (rd[k] || {}).a || 0; $(`r-${k}-m`).value = (rd[k] || {}).m || MET[k]; }
+    $("r-premio").value = rd.premio || "Cada meta que llenemos = un EVENTO ESPECIAL con regalos para todos"; $("r-on").checked = rd.on !== false;
+    const m = c.mantenimiento || {};
+    $("m-msg").value = m.msg || ""; $("m-estado").innerHTML = m.on ? '<span class="tag no">🛠️ PRENDIDO: nadie puede jugar</span>' : '<span class="tag ok">Apagado: se juega normal</span>';
+    const vm = c.version_min || {}; $("vm-and").value = (typeof vm == "object" ? vm.android : vm) || 0; $("vm-ios").value = (typeof vm == "object" ? vm.ios : vm) || 0;
+    pintarModos(c.modos || {});
+  } catch (e) { toast("No se pudo leer: " + e.message, true); }
+}
+function pintarModos(m) {
+  $("modos").innerHTML = MODOS.map(([k, ic, n, def, si, no]) => { const on = k in m ? !!m[k] : def;
+    return `<div class="modo ${on ? "on" : ""}"><div class="ico">${ic}</div><div class="tx"><h4>${n}</h4><p>${on ? si : no}</p><span class="est">${on ? "● ENCENDIDO" : "○ APAGADO"}</span></div>
+    <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; }).join("");
+}
+$("w-guardar").onclick = async () => {
+  const d = {on: $("w-on").checked, actual: Math.max(0, parseInt($("w-actual").value) || 0), meta: Math.max(1, parseInt($("w-meta").value) || 200), premio: $("w-premio").value.trim().slice(0, 90)};
+  try { await escribir("config/canal", d); toast(d.actual >= d.meta ? "🎉 ¡Llegaron a la meta! La tarjeta ya no sale" : "Guardado"); } catch (e) { toast(e.message, true); }
+};
+$("r-guardar").onclick = async () => {
+  const d = {on: $("r-on").checked, premio: $("r-premio").value.trim().slice(0, 90)};
+  for (const k of ["tiktok", "instagram", "youtube"]) d[k] = {a: Math.max(0, parseInt($(`r-${k}-a`).value) || 0), m: Math.max(1, parseInt($(`r-${k}-m`).value) || 1)};
+  try { await escribir("config/redes", d); toast("Guardado"); } catch (e) { toast(e.message, true); }
+};
+$("m-on").onclick = async () => { if (!confirm("¿PRENDER el mantenimiento?\n\nNADIE podrá jugar hasta que lo apagues.")) return; try { await escribir("config/mantenimiento", {on: true, msg: $("m-msg").value.trim()}); toast("🛠️ Mantenimiento prendido"); cargarControl(); } catch (e) { toast(e.message, true); } };
+$("m-off").onclick = async () => { try { await escribir("config/mantenimiento", {on: false, msg: $("m-msg").value.trim()}); toast("Mantenimiento apagado"); cargarControl(); } catch (e) { toast(e.message, true); } };
+$("vm-guardar").onclick = async () => {
+  const d = {android: Math.max(0, parseInt($("vm-and").value) || 0), ios: Math.max(0, parseInt($("vm-ios").value) || 0)};
+  if ((d.android || d.ios) && !confirm(`¿Obligar a actualizar?\n\nAndroid: mínimo ${d.android || "—"} · iPhone: mínimo ${d.ios || "—"}\nQuien tenga una versión más vieja no podrá jugar. Asegúrate de que la nueva ya esté publicada en la tienda.`)) return;
+  try { await escribir("config/version_min", d); toast("Guardado"); } catch (e) { toast(e.message, true); }
+};
+
+// ======================= COMPRAS
+const PRODUCTO = {tapas_50: "50 tapas", tapas_150: "150 tapas", tapas_400: "400 tapas", tapas_1000: "1.000 tapas", tapas_2200: "2.200 tapas", sin_anuncios: "Sin anuncios", pase_batalla: "Pase de batalla", paquete_inicio: "Paquete de inicio", cofre_barrio: "Cofre del barrio", combo_lanzamiento: "Combo (lanzamiento)", combo_tienda: "Combo"};
+let quitando = null;
+async function cargarCompras() {
+  try {
+    const v = await leer("compras") || {};
+    if (!perfiles) perfiles = await leer("perfiles").catch(() => ({})) || {};
+    const l = []; Object.entries(v).forEach(([u, r]) => Object.entries(r || {}).forEach(([o, d]) => l.push({u, o, ...d})));
+    l.sort((a, b) => (b.u_ || b.u || 0) - (a.u_ || a.u || 0));
+    $("compras").innerHTML = l.length ? "<tr><th>Fecha</th><th>Jugador</th><th>Compró</th><th>Orden</th><th></th></tr>" + l.map(x => {
+      const when = typeof x.u == "number" ? new Date(x.u).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"}) : "—";
+      return `<tr><td>${when}</td><td>${esc(x.n || (perfiles[x.u] || {}).n || "")}<br><span class="muted">${x.so == "ios" ? "iPhone" : "Android"}</span></td><td>${esc(PRODUCTO[x.p] || x.p)}</td><td style="font-size:12px">${esc(x.o)}</td><td>${x.r ? '<span class="tag no">Reembolsada</span>' : `<button class="btn r mini" data-quitar-compra="${esc(x.u)}|${esc(x.o)}|${esc(x.p)}|${esc(x.n || "")}">Quitar lo comprado</button>`}</td></tr>`; }).join("") : "<tr><td class='muted'>Todavía no hay compras registradas (empiezan con la 1.0.23).</td></tr>";
+  } catch (e) { $("compras").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
+}
+$("compras").onclick = e => {
+  const b = e.target.closest("[data-quitar-compra]"); if (!b) return;
+  const [uid, orden, prod, n] = b.dataset.quitarCompra.split("|");
+  quitando = {uid, orden, prod, n};
+  const tapas = {tapas_50: 50, tapas_150: 150, tapas_400: 400, tapas_1000: 1000, tapas_2200: 2200}[prod] || 0;
+  $("q-tit").textContent = `Quitar lo comprado · ${n} · ${PRODUCTO[prod] || prod}`;
+  $("q-tap").value = tapas; $("q-sa").checked = prod == "sin_anuncios"; $("q-pase").checked = prod == "pase_batalla";
+  [...$("q-items").options].forEach(o => o.selected = false);
+  $("q-caja").style.display = "block"; $("q-caja").scrollIntoView({behavior: "smooth"});
+};
+$("q-cancelar").onclick = () => { $("q-caja").style.display = "none"; quitando = null; };
+$("q-ok").onclick = async () => {
+  if (!quitando) return;
+  const d = {quitar: true, quitar_tapas: Math.max(0, parseInt($("q-tap").value) || 0), creado: Date.now()};
+  if ($("q-sa").checked) d.quitar_sin_anuncios = true;
+  if ($("q-pase").checked) d.quitar_pase = true;
+  const it = [...$("q-items").selectedOptions].map(o => o.value); if (it.length) d.quitar_items = it;
+  if (!d.quitar_tapas && !d.quitar_sin_anuncios && !d.quitar_pase && !it.length) return toast("No elegiste nada para quitar", true);
+  if (!confirm(`¿Quitarle esto a ${quitando.n}? Se aplica cuando abra el juego.`)) return;
+  try {
+    const k = "q" + quitando.orden.replace(/[^A-Za-z0-9]/g, "").slice(-20);
+    await escribir(`premios/${quitando.uid}/${k}`, d);
+    await escribir(`compras/${quitando.uid}/${quitando.orden}/r`, Date.now());
+    toast("↩️ Listo: se le quita al abrir el juego"); $("q-caja").style.display = "none"; quitando = null; cargarCompras();
+  } catch (e) { toast("No se pudo: " + e.message, true); }
 };
 </script></body></html>
