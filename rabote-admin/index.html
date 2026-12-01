@@ -118,9 +118,10 @@ textarea{background:var(--f);border:1px solid var(--b);color:var(--t);border-rad
 <p class="muted" style="margin:-4px 0 12px">El juego avisa el día del live y, mientras estás en vivo, muestra <b>🔴 EN VIVO</b> con un botón para entrar.</p>
 <div class="editor"><div class="campos">
 <div class="row"><div class="f"><label>Plataforma</label><select id="v-plat"><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Facebook</option><option>Kick</option><option>Twitch</option></select></div><div class="f" style="flex:2"><label>Título</label><input id="v-t" maxlength="50" placeholder="Torneo en vivo de Tejo"></div></div>
-<div class="f"><label>Enlace del live</label><input id="v-url" placeholder="https://www.tiktok.com/@rabote_play/live"></div>
+<div class="f"><label>Enlace del live (opcional: si lo dejas vacío, el juego lleva a tu cuenta y de ahí al live)</label><input id="v-url" placeholder="Vacío = tu cuenta de la plataforma"></div>
+<p class="muted" style="margin:4px 0 0;font-size:13px">💡 TikTok y YouTube: con la cuenta basta, abre directo el live cuando estás transmitiendo. Si cuando empieces tienes el enlace exacto, pégalo y toca <b>🔗 Actualizar enlace</b>: le llega a los jugadores en unos minutos.</p>
 <div class="row"><div class="f"><label>Empieza</label><input type="datetime-local" id="v-ini"></div><div class="f"><label>Dura</label><select id="v-dur"><option value="60">1 hora</option><option value="90" selected>1 hora y media</option><option value="120">2 horas</option><option value="180">3 horas</option></select></div></div>
-<div class="row" style="margin-top:6px"><button class="btn r" id="guardar-live">📅 Programar live</button><button class="btn am" id="live-ya">🔴 ¡Estoy en vivo ahora!</button><button class="btn s" id="quitar-live" style="display:none">Quitar el live</button></div>
+<div class="row" style="margin-top:6px"><button class="btn r" id="guardar-live">📅 Programar live</button><button class="btn am" id="live-ya">🔴 ¡Estoy en vivo ahora!</button><button class="btn s" id="url-live" style="display:none">🔗 Actualizar enlace</button><button class="btn s" id="quitar-live" style="display:none">Quitar el live</button></div>
 </div><div class="cel"><div class="cel-pantalla"><div class="cel-banda" id="pv-live"></div></div><div class="muted" style="text-align:center;font-size:12px;margin-top:6px">Vista previa</div></div></div></div>
 
 </section>
@@ -471,6 +472,7 @@ async function cargarConfig() {
     const est = !lv.ini ? "" : a < lv.ini ? "Programado" : a < lv.fin ? "🔴 En vivo ahora" : "Terminó";
     $("est-live").innerHTML = `<h3>🔴 Live</h3>` + (lv.ini ? `<div class="big">${esc(lv.t)}</div><span class="tag ${est.includes("vivo") ? "no" : est == "Terminó" ? "" : "pr"}">${est}</span> <span class="muted">${esc(lv.plat || "")} · ${fecha(lv.ini)}</span>` : `<span class="muted">No hay live programado.</span>`);
     $("quitar-live").style.display = lv.ini ? "inline-block" : "none";
+    $("url-live").style.display = lv.ini && lv.fin > a ? "inline-block" : "none";
     if (!$("v-ini").value) { const d = new Date(a + 3600000); d.setMinutes(0, 0, 0); $("v-ini").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
     if (lv.ini && !cargarConfig._lv) { cargarConfig._lv = 1; $("v-t").value = lv.t || ""; $("v-url").value = lv.url || ""; if (lv.plat) $("v-plat").value = lv.plat; const d = new Date(lv.ini); $("v-ini").value = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); $("v-dur").value = String(Math.round((lv.fin - lv.ini) / 60000)); }
     if (!$("a-d").value) $("a-d").value = hoy;
@@ -482,7 +484,7 @@ $("quitar-aviso").onclick = async () => { if (!confirm("¿Quitar el aviso? Ya no
 $("quitar-live").onclick = async () => { if (!confirm("¿Quitar el live?")) return; await borrar("config/live"); toast("Live quitado"); cargarConfig(); };
 async function guardarLive(ini) {
   if (!$("v-t").value.trim()) return toast("Ponle un título al live", true);
-  if (!/^https?:\/\//.test($("v-url").value.trim())) return toast("Pega el enlace del live (empieza con https://)", true);
+  if ($("v-url").value.trim() && !/^https?:\/\//.test($("v-url").value.trim())) return toast("El enlace debe empezar con https://", true);
   try { await escribir("config/live", {t: $("v-t").value.trim().slice(0, 50), plat: $("v-plat").value, ini, fin: ini + parseInt($("v-dur").value) * 60000, url: $("v-url").value.trim()}); toast(ini <= Date.now() ? "🔴 ¡Listo! Los jugadores ya ven que estás en vivo" : "Live programado"); cargarConfig(); } catch (e) { toast(e.message, true); }
 }
 $("modos").onchange = async e => { const k = e.target.dataset.modo; if (!k) return;
@@ -491,6 +493,11 @@ $("modos").onchange = async e => { const k = e.target.dataset.modo; if (!k) retu
   try { await escribir("config/modos/" + k, e.target.checked); toast(e.target.checked ? "Encendido" : "Apagado"); cargarControl(); } catch (er) { toast(er.message, true); } };
 $("guardar-live").onclick = () => { const ini = new Date($("v-ini").value).getTime(); if (!ini) return toast("Elige cuándo empieza", true); guardarLive(ini); };
 $("live-ya").onclick = () => guardarLive(Date.now());
+$("url-live").onclick = async () => {
+  const u = $("v-url").value.trim();
+  if (u && !/^https?:\/\//.test(u)) return toast("El enlace debe empezar con https://", true);
+  try { await escribir("config/live/url", u); toast(u ? "🔗 Enlace actualizado" : "Listo: lleva a tu cuenta"); } catch (e) { toast(e.message, true); }
+};
 $("guardar-aviso").onclick = async () => {
   if (!$("a-t").value.trim()) return toast("Ponle un título al aviso", true);
   if ($("a-u").value.trim() && !/^https?:\/\//.test($("a-u").value.trim())) return toast("El enlace debe empezar con https://", true);
