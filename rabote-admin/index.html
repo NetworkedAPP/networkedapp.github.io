@@ -42,7 +42,20 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--v)}
 .barras{display:flex;align-items:end;gap:6px;height:160px;padding-top:18px}.barras div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;font-size:11px;color:var(--s)}
 .barras i{display:block;width:100%;background:linear-gradient(var(--am),var(--mo));border-radius:8px 8px 0 0;min-height:2px}.barras b{color:var(--t);font-size:12px;margin-bottom:3px}
 .mini-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.mini-k div{background:var(--p2);border-radius:14px;padding:12px}.mini-k small{color:var(--s);display:block}.mini-k b{font-size:24px}
-.modos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.modos{display:flex;flex-direction:column;gap:16px}
+.bloque{background:#150e2b;border:1px solid var(--b);border-radius:20px;padding:18px 18px 20px}
+.bloque.apagado{opacity:.55}
+.bloque-h{display:flex;align-items:center;gap:12px;margin-bottom:4px}.bloque-h .bico{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--p2)}
+.bloque-h h4{margin:0;font-size:19px;flex:1}.bloque-h .cuenta{font-size:12px;font-weight:800;color:var(--s);background:var(--p2);padding:4px 10px;border-radius:99px}
+.bloque > p.bd{margin:0 0 14px 54px;color:var(--s);font-size:13px}
+.bloque .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.dia{background:var(--p2);border:2px solid var(--b);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:150px;transition:border-color .2s}
+.dia .dn{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--s);text-transform:uppercase}.dia .di{font-size:28px;line-height:1}.dia .dt{font-weight:800;font-size:14px}.dia .ds{font-size:11px;color:var(--s)}
+.dia.fijo{border-style:dashed;opacity:.75}.dia.on{border-color:var(--am);background:linear-gradient(160deg,#3b2a12,var(--p2))}.dia.off{border-color:#4a3d66}
+.dia .sw{margin-top:auto}
+@media(max-width:1100px){.semana{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){.semana{grid-template-columns:repeat(2,1fr)}.bloque > p.bd{margin-left:0}}
 .modo{background:var(--p2);border:2px solid var(--b);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:flex-start;transition:border-color .2s}
 .modo.on{border-color:var(--v);background:linear-gradient(135deg,#123a2a,var(--p2))}
 .modo .ico{font-size:34px;line-height:1}.modo .tx{flex:1}.modo h4{margin:0 0 4px;font-size:18px}.modo p{margin:0;color:var(--s);font-size:13px}
@@ -467,10 +480,19 @@ const MODOS = [
   ["torneo_diario", "📅", "Torneo Diario", true, "Hay Torneo Diario con su tabla.", "El Torneo Diario no aparece."],
   ["ligas", "🥇", "Ligas del Torneo Semanal", false, "El Semanal se juega por ligas (Bronce a Leyenda) en grupos de 50.", "El Semanal es una sola tabla para todos (como hoy)."],
   ["doble_monedas", "💰", "Doble monedas", false, "Todas las partidas dan el doble de monedas. Ideal para un fin de semana especial.", "Las partidas dan las monedas normales."],
-  ["rana_loca", "🐸", "Diario jueves: Rana Loca", true, "El jueves el Torneo Diario es la Rana Loca (huecos gigantes que se abren y se cierran). Desde la 1.0.25.", "El jueves se juega Rana Clásico."],
-  ["bolirana_loca", "🎳", "Diario viernes: Bolirana Loca", true, "El viernes el Torneo Diario es la Bolirana Loca (huecos que se tapan y la bola brinca). Desde la 1.0.25.", "El viernes se juega Bolirana Clásico."],
-  ["tejo_mechas", "💥", "Diario sábado: Tejo de Mechas", true, "El sábado el Torneo Diario es el Tejo de Mechas (mechas por toda la cancha). Desde la 1.0.25.", "El sábado se juega Tejo Clásico."],
-  ["feria", "🎪", "Diario domingo: Feria RABOTE", true, "El domingo el Torneo Diario es la Feria: 3 rondas (Rana Loca, Bolirana Loca y Tejo de Mechas). Desde la 1.0.25.", "El domingo se juega Rana Clásico."]];
+  ["rana_loca", "🐸", "Rana Loca", true, "El jueves el Torneo Diario es la Rana Loca (huecos gigantes que se abren y se cierran). Desde la 1.0.25.", "El jueves se juega Rana Clásico."],
+  ["bolirana_loca", "🎳", "Bolirana Loca", true, "El viernes el Torneo Diario es la Bolirana Loca (huecos que se tapan y la bola brinca). Desde la 1.0.25.", "El viernes se juega Bolirana Clásico."],
+  ["tejo_mechas", "💥", "Tejo de Mechas", true, "El sábado el Torneo Diario es el Tejo de Mechas (mechas por toda la cancha). Desde la 1.0.25.", "El sábado se juega Tejo Clásico."],
+  ["feria", "🎪", "Feria RABOTE", true, "El domingo el Torneo Diario es la Feria: 3 rondas (Rana Loca, Bolirana Loca y Tejo de Mechas). Desde la 1.0.25.", "El domingo se juega Rana Clásico."]];
+// Los interruptores, por temas (así no queda todo revuelto)
+const BLOQUES = [
+  {ico: "🎮", t: "Modos de juego", d: "Lo que los jugadores pueden abrir desde el menú.", k: ["ranked", "retas"]},
+  {ico: "🏆", t: "Torneos", d: "El Torneo Diario y cómo se juega el Torneo Semanal.", k: ["torneo_diario", "ligas"]},
+  {ico: "🎪", t: "Juegos Locos del Diario", d: "De jueves a domingo el Torneo Diario es un juego loco. Si apagas uno, ese día se juega el Clásico. Funciona desde la versión 1.0.25.", semana: true},
+  {ico: "🎉", t: "Eventos especiales", d: "Para un fin de semana o una fecha especial.", k: ["doble_monedas"]}];
+const SEMANA_DIARIO = [
+  ["Lun", "🐸", "Rana", null], ["Mar", "🎳", "Bolirana", null], ["Mié", "💥", "Tejo", null],
+  ["Jue", "🐸", "Rana", "rana_loca"], ["Vie", "🎳", "Bolirana", "bolirana_loca"], ["Sáb", "💥", "Tejo", "tejo_mechas"], ["Dom", "🐸", "Rana", "feria"]];
 const TEMAS = {oro: "#ffc83d", verde: "#25d366", rojo: "#ff4d5e", morado: "#a259ff", azul: "#4d8dff"};
 const PLANTILLAS = [
   ["📢 Canal de WhatsApp", {t: "¡Únete al canal de RABOTE!", x: "Entérate primero de los torneos, los lives, los regalos y las novedades.", b: "Unirme", u: "https://www.whatsapp.com/channel/0029VbEVGPJ1Hsq6GUITZk2h", tema: "verde", frec: "dia"}],
@@ -679,9 +701,21 @@ async function cargarControl() {
   } catch (e) { toast("No se pudo leer: " + e.message, true); }
 }
 function pintarModos(m) {
-  $("modos").innerHTML = MODOS.map(([k, ic, n, def, si, no]) => { const on = k in m ? !!m[k] : def;
+  const prendido = k => k in m ? !!m[k] : (MODOS.find(x => x[0] == k) || [])[3];
+  const tarjeta = k => { const [, ic, n, , si, no] = MODOS.find(x => x[0] == k); const on = prendido(k);
     return `<div class="modo ${on ? "on" : ""}"><div class="ico">${ic}</div><div class="tx"><h4>${n}</h4><p>${on ? si : no}</p><span class="est">${on ? "● ENCENDIDO" : "○ APAGADO"}</span></div>
-    <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; }).join("");
+    <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; };
+  const diaHtml = ([dn, ic, j, k]) => { if (!k) return `<div class="dia fijo"><span class="dn">${dn}</span><span class="di">${ic}</span><span class="dt">${j}</span><span class="ds">Clásico · siempre</span></div>`;
+    const on = prendido(k), n = MODOS.find(x => x[0] == k)[2];
+    return `<div class="dia ${on ? "on" : "off"}" title="${on ? MODOS.find(x => x[0] == k)[4] : MODOS.find(x => x[0] == k)[5]}"><span class="dn">${dn}</span><span class="di">${on ? MODOS.find(x => x[0] == k)[1] : ic}</span><span class="dt">${on ? n : j}</span><span class="ds">${on ? "● Loco" : "○ Clásico"}</span>
+    <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; };
+  $("modos").innerHTML = BLOQUES.map(b => {
+    const claves = b.semana ? SEMANA_DIARIO.filter(d => d[3]).map(d => d[3]) : b.k;
+    const n = claves.filter(prendido).length;
+    const diarioOff = b.semana && !prendido("torneo_diario");
+    return `<div class="bloque ${diarioOff ? "apagado" : ""}"><div class="bloque-h"><span class="bico">${b.ico}</span><h4>${b.t}</h4><span class="cuenta">${n} de ${claves.length} encendidos</span></div>
+    <p class="bd">${b.d}${diarioOff ? " <b>Ahora el Torneo Diario está apagado.</b>" : ""}</p>
+    ${b.semana ? `<div class="semana">${SEMANA_DIARIO.map(diaHtml).join("")}</div>` : `<div class="lista">${b.k.map(tarjeta).join("")}</div>`}</div>`; }).join("");
 }
 $("w-guardar").onclick = async () => {
   const d = {on: $("w-on").checked, actual: Math.max(0, parseInt($("w-actual").value) || 0), meta: Math.max(1, parseInt($("w-meta").value) || 200), premio: $("w-premio").value.trim().slice(0, 90), ultimo: $("w-ultimo").value.trim().slice(0, 120), cada: Math.max(1, Math.min(60, parseInt($("w-cada").value) || 4))};
