@@ -217,10 +217,12 @@ textarea{resize:vertical}
 <div class="row"><label class="chk"><input type="checkbox" id="r-on" checked> Mostrar la tarjeta</label><label class="chk"><input type="checkbox" id="r-fijar" checked> 📌 Fijarla de primera en Novedades</label><button class="btn g" id="r-guardar">Guardar</button></div></div>
 <div class="card"><h3>⬆️ Versión mínima obligatoria</h3><p class="muted" style="margin:-4px 0 12px">Quien tenga una versión más vieja <b>no puede jugar</b> hasta actualizar (úsalo si una versión tiene un error grave). Es el número de la versión: 1.0.23 = <b>23</b>. Pon 0 para no obligar.</p>
 <div class="row"><div class="f"><label>Android (mínimo)</label><input id="vm-and" type="number" min="0" value="0"></div><div class="f"><label>iPhone (mínimo)</label><input id="vm-ios" type="number" min="0" value="0"></div><button class="btn am" id="vm-guardar">Guardar</button></div></div></section>
-<section class="sec" id="s-compras"><h1>Compras y reembolsos</h1><div class="sub">Cada compra queda con su jugador y su número de orden</div>
+<section class="sec" id="s-compras"><h1>Compras y reembolsos</h1><div class="sub">Cada compra queda con su jugador y su número de orden. Una vez al día se compara sola con Google Play y los reembolsos salen marcados en rojo, arriba.</div>
 <div class="pend">⏳ El juego empieza a registrar las compras desde la versión <b>1.0.23</b>. Las compras anteriores solo están en Play Console.</div>
+<div class="card" id="re-estado"><span class="muted">Revisión automática de reembolsos: cargando…</span></div>
 <div class="card"><table id="compras"><tr><td class="muted">Cargando…</td></tr></table></div>
-<div class="card" id="q-caja" style="display:none"><h3 id="q-tit">Quitar lo comprado</h3><p class="muted" style="margin:-4px 0 12px">Cuando el jugador abra el juego se le quita esto (sin caja de regalo, solo un aviso corto). Revisa antes en Play Console que sí pidió el reembolso.</p>
+<div class="card" id="re-sueltos" style="display:none"></div>
+<div class="card" id="q-caja" style="display:none"><h3 id="q-tit">Quitar lo comprado</h3><p class="muted" style="margin:-4px 0 12px">Cuando el jugador abra el juego se le quita esto (sin caja de regalo, solo un aviso corto). Si la compra tiene la marca roja «Reembolso en Google Play», ya está confirmado. Si no, revisa antes en Play Console que sí pidió el reembolso. Si ya gastó las tapas, queda debiéndolas (saldo en negativo) hasta que las pague.</p>
 <div class="row"><div class="f"><label>Tapas a quitar</label><input id="q-tap" type="number" min="0" value="0"></div><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="q-sa"> Quitar Sin anuncios</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="q-pase"> Quitar Pase premium</label></div><br>
 <div class="f"><label>Artículos a quitar (Ctrl + clic para elegir varios)</label><select id="q-items" multiple size="6"></select></div><br>
 <div class="row"><button class="btn r" id="q-ok">Quitar ahora</button><button class="btn s" id="q-cancelar">Cancelar</button></div></div></section>
@@ -739,15 +741,29 @@ $("vm-guardar").onclick = async () => {
 // ======================= COMPRAS
 const PRODUCTO = {tapas_50: "50 tapas", tapas_150: "150 tapas", tapas_400: "400 tapas", tapas_1000: "1.000 tapas", tapas_2200: "2.200 tapas", sin_anuncios: "Sin anuncios", pase_batalla: "Pase de batalla", paquete_inicio: "Paquete de inicio", cofre_barrio: "Cofre del barrio", combo_lanzamiento: "Combo (lanzamiento)", combo_tienda: "Combo"};
 let quitando = null;
+const MOTIVO = {0: "Otro motivo", 1: "Se arrepintió", 2: "Dice que no le llegó", 3: "Dice que salió defectuoso", 4: "Compra por accidente", 5: "Fraude", 6: "Fraude amistoso (alguien cercano)", 7: "Contracargo del banco", 8: "El juego no confirmó la compra a tiempo"};
+const QUIEN = {0: "lo pidió el jugador", 1: "lo hiciste tú", 2: "lo hizo Google"};
 async function cargarCompras() {
   try {
     const v = await leer("compras") || {};
     if (!perfiles) perfiles = await leer("perfiles").catch(() => ({})) || {};
-    const l = []; Object.entries(v).forEach(([u, r]) => Object.entries(r || {}).forEach(([o, d]) => l.push({u, o, ...d})));
-    l.sort((a, b) => (b.u_ || b.u || 0) - (a.u_ || a.u || 0));
+    // (ojo: cada compra trae su propio campo "u" con la fecha; la cuenta del jugador va aparte, en "uid")
+    const l = []; Object.entries(v).forEach(([uid, r]) => Object.entries(r || {}).forEach(([o, d]) => l.push({...d, uid, o})));
+    const pend = x => x.rd && !x.r;                       // Google Play la devolvió y aún no se le ha quitado
+    l.sort((a, b) => (pend(b) - pend(a)) || ((b.u || b.f || 0) - (a.u || a.f || 0)));
+    const nPend = l.filter(pend).length;
+    const est = await leer("reembolsos_estado").catch(() => null);
+    $("re-estado").innerHTML = (nPend ? `<span class="tag no">⚠️ ${nPend} reembolso${nPend > 1 ? "s" : ""} detectado${nPend > 1 ? "s" : ""} sin quitar</span> ` : '<span class="tag ok">Sin reembolsos pendientes</span> ')
+      + (est && est.u ? `<span class="muted">Última revisión automática con Google Play: ${new Date(est.u).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"})}${est.ok === false ? " · ⚠️ falló: " + esc(est.e || "revisa la tarea en GitHub") : ` · ${est.n || 0} devoluciones en los últimos 30 días`}</span>` : '<span class="muted">La revisión automática con Google Play todavía no ha corrido.</span>');
     $("compras").innerHTML = l.length ? "<tr><th>Fecha</th><th>Jugador</th><th>Compró</th><th>Orden</th><th></th></tr>" + l.map(x => {
-      const when = typeof x.u == "number" ? new Date(x.u).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"}) : "—";
-      return `<tr><td>${when}</td><td>${esc(x.n || (perfiles[x.u] || {}).n || "")}<br><span class="muted">${x.so == "ios" ? "iPhone" : "Android"}</span></td><td>${esc(PRODUCTO[x.p] || x.p)}</td><td style="font-size:12px">${esc(x.o)}</td><td>${x.r ? '<span class="tag no">Reembolsada</span>' : `<button class="btn r mini" data-quitar-compra="${esc(x.u)}|${esc(x.o)}|${esc(x.p)}|${esc(x.n || "")}">Quitar lo comprado</button>`}</td></tr>`; }).join("") : "<tr><td class='muted'>Todavía no hay compras registradas (empiezan con la 1.0.23).</td></tr>";
+      const ms = typeof x.u == "number" ? x.u : x.f;
+      const when = typeof ms == "number" && ms > 0 ? new Date(ms).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"}) : "—";
+      const nombre = x.n || (perfiles[x.uid] || {}).n || "";
+      const det = x.rd ? `<br><span class="tag no">⚠️ Reembolso en Google Play</span><br><span class="muted">${new Date(x.rd).toLocaleDateString("es-CO")} · ${esc(MOTIVO[x.rm] || "Motivo sin dato")}${x.rs != null ? " · " + esc(QUIEN[x.rs] || "") : ""}</span>` : "";
+      return `<tr${pend(x) ? ' style="background:rgba(255,90,70,.12)"' : ""}><td>${when}</td><td>${esc(nombre)}<br><span class="muted">${x.so == "ios" ? "iPhone" : "Android"}</span></td><td>${esc(PRODUCTO[x.p] || x.p)}</td><td style="font-size:12px">${esc(x.o)}${det}</td><td>${x.r ? '<span class="tag no">Ya se le quitó</span>' : `<button class="btn r mini" data-quitar-compra="${esc(x.uid)}|${esc(x.o)}|${esc(x.p)}|${esc(nombre)}">Quitar lo comprado</button>`}</td></tr>`; }).join("") : "<tr><td class='muted'>Todavía no hay compras registradas (empiezan con la 1.0.23).</td></tr>";
+    const su = Object.entries(await leer("reembolsos_sueltos").catch(() => null) || {}).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+    $("re-sueltos").style.display = su.length ? "block" : "none";
+    $("re-sueltos").innerHTML = su.length ? `<h3>Reembolsos sin jugador identificado</h3><p class="muted" style="margin:-4px 0 12px">Google Play devolvió estas compras, pero el juego no las tiene registradas (son de antes de la 1.0.23, o el jugador no volvió a abrir el juego). Búscalas por el número de orden en Play Console.</p><table><tr><th>Devuelta el</th><th>Orden</th><th>Motivo</th></tr>` + su.map(([k, d]) => `<tr><td>${d.t ? new Date(d.t).toLocaleDateString("es-CO") : "—"}</td><td style="font-size:12px">${esc(d.o || k)}</td><td>${esc(MOTIVO[d.m] || "Sin dato")}${d.s != null ? " · " + esc(QUIEN[d.s] || "") : ""}</td></tr>`).join("") + "</table>" : "";
   } catch (e) { $("compras").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
 }
 $("compras").onclick = e => {
