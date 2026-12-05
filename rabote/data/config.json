@@ -1,0 +1,36 @@
+{
+ "_ayuda": "Edita aquí enlaces, cifras y temporada. 'temporada' puede ser 'normal' o 'navidad'.",
+ "temporada": "navidad",
+ "googlePlay": "https://play.google.com/store/apps/details?id=networkedapp.rabote",
+ "appStore": "https://apps.apple.com/es/app/rabote-rana-bolirana-y-tejo/id6828329180",
+ "whatsapp": "https://whatsapp.com/channel/0029VbEVGPJ1Hsq6GUITZk2h",
+ "metaWhatsapp": {
+  "meta": 200,
+  "premio": "Live especial regalando cosas para todos"
+ },
+ "redes": {
+  "tiktok": "https://www.tiktok.com/@raboteplay",
+  "instagram": "https://www.instagram.com/raboteplay",
+  "youtube": "https://www.youtube.com/@RabotePlay",
+  "facebook": "https://www.facebook.com/p/Rabote-61595370926058/"
+ },
+ "correo": "rabotegame@gmail.com",
+ "cifras": [
+  {
+   "valor": "3",
+   "texto": "juegos tradicionales"
+  },
+  {
+   "valor": "10",
+   "texto": "localidades de Bogotá"
+  },
+  {
+   "valor": "+600",
+   "texto": "jugadores en el barrio"
+  },
+  {
+   "valor": "Gratis",
+   "texto": "en Android y iPhone"
+  }
+ ]
+}

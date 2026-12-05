@@ -1,0 +1,64 @@
+[
+ {
+  "id": "modo-loco-ranked",
+  "fecha": "2026-12-06",
+  "categoria": "Actualización",
+  "titulo": "Llegan el Modo Loco y el Ranked",
+  "resumen": "Juegos especiales con reglas locas y el multijugador clasificatorio. Actualiza RABOTE y entra al barrio.",
+  "img": "dr_monona",
+  "cuerpo": [
+   "La nueva actualización de RABOTE trae dos novedades grandes.",
+   "El Modo Loco: los mismos juegos con reglas que cambian todo, como la Rana Loca con colchones que multiplican tus puntos por dos o por tres. Quienes tienen el pase de batalla pueden crear salas locas con amigos y jugar el escalón loco en las Retas, que paga el doble de monedas.",
+   "El Ranked: el multijugador clasificatorio para competir contra jugadores de verdad.",
+   "Actualiza el juego desde Google Play o la App Store para jugarlos."
+  ]
+ },
+ {
+  "id": "app-store",
+  "fecha": "2026-11",
+  "categoria": "Lanzamiento",
+  "titulo": "RABOTE ya está en iPhone",
+  "resumen": "La Rana, la Bolirana y el Tejo llegaron a la App Store. Gratis, con la misma historia por los barrios de Bogotá.",
+  "img": "ra_aplaude",
+  "cuerpo": [
+   "RABOTE ya se puede descargar gratis en la App Store para iPhone, además de Google Play en Android.",
+   "Es el mismo juego: los tres juegos tradicionales, el modo historia por 10 localidades de Bogotá, los torneos y la colección de tejos, bolas y argollas."
+  ]
+ },
+ {
+  "id": "torneo-diario",
+  "fecha": "2026-12-01",
+  "categoria": "Actualización",
+  "titulo": "Llegó el Torneo Diario",
+  "resumen": "Cada día tienes 10 intentos gratis para subir en la tabla. Si quieres más, un anuncio te da 20 intentos extra.",
+  "img": "ra_trofeo",
+  "cuerpo": [
+   "Con la actualización de diciembre llegó el Torneo Diario: una tabla nueva cada día para medirte con todo el barrio.",
+   "Tienes 10 intentos gratis al día. Después, si quieres seguir, puedes ver un anuncio para desbloquear 20 intentos más."
+  ]
+ },
+ {
+  "id": "navidad",
+  "fecha": "2026-12-05",
+  "categoria": "Evento",
+  "titulo": "Se viene la Navidad en el barrio",
+  "resumen": "Don Ranón ya sacó la ruana. Del 10 al 25 de diciembre llega la Ruleta de Navidad.",
+  "img": "ra_navidad",
+  "cuerpo": [
+   "El barrio se vistió de Navidad: menú navideño, Don Ranón con ruana y bufanda, y misiones de aguinaldos.",
+   "Del 10 al 25 de diciembre estará la Ruleta de Navidad, y del 26 de diciembre al 6 de enero, la Ruleta de Año Nuevo."
+  ]
+ },
+ {
+  "id": "canal-whatsapp",
+  "fecha": "2026-12-05",
+  "categoria": "Comunidad",
+  "titulo": "Meta del canal: 200 vecinos",
+  "resumen": "Si el canal de WhatsApp llega a 200 seguidores, hacemos un Live especial regalando cosas para todos.",
+  "img": "ra_canal",
+  "cuerpo": [
+   "En el canal de WhatsApp de RABOTE avisamos primero de los Lives, los eventos y las actualizaciones.",
+   "Cuando lleguemos a 200 seguidores, hacemos un Live especial con regalos para todos los que estén conectados."
+  ]
+ }
+]

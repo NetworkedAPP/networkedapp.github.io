@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /rabote-admin/
+Sitemap: https://networkedapp.github.io/sitemap.xml

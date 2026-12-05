@@ -1,0 +1,122 @@
+[
+ {
+  "id": "kennedy",
+  "nombre": "Kennedy",
+  "color": "#E84393",
+  "descripcion": "Donde empezó todo: tiendas de esquina, Corabastos y mucha rana.",
+  "fuerteJefe": "rana",
+  "premioMonedas": 250,
+  "premioTapas": 3,
+  "tiendas": 3,
+  "mapa": "mapa_kennedy",
+  "jefeSilueta": "sil_dona_tere"
+ },
+ {
+  "id": "bosa",
+  "nombre": "Bosa",
+  "color": "#FF9A3C",
+  "descripcion": "Fiestas de barrio, tamal los domingos y alguien que habla poco pero no se le escapa nada.",
+  "fuerteJefe": "rana",
+  "premioMonedas": 300,
+  "premioTapas": 5,
+  "tiendas": 5,
+  "mapa": "mapa_bosa",
+  "jefeSilueta": "sil_prima_chispas"
+ },
+ {
+  "id": "fontibon",
+  "nombre": "Fontibón",
+  "color": "#4DD9D0",
+  "descripcion": "Al lado del aeropuerto: aquí los tejos vuelan más que los aviones.",
+  "fuerteJefe": "tejo",
+  "premioMonedas": 350,
+  "premioTapas": 6,
+  "tiendas": 4,
+  "mapa": "mapa_fontibon",
+  "jefeSilueta": "sil_wilber"
+ },
+ {
+  "id": "engativa",
+  "nombre": "Engativá",
+  "color": "#7ED957",
+  "descripcion": "Barrios enormes y una jefa que juega rápido para irse a dormir temprano.",
+  "fuerteJefe": "rana",
+  "premioMonedas": 400,
+  "premioTapas": 7,
+  "tiendas": 4,
+  "mapa": "mapa_engativa",
+  "jefeSilueta": "sil_malupeleon"
+ },
+ {
+  "id": "barrios_unidos",
+  "nombre": "Barrios Unidos",
+  "color": "#F2C230",
+  "descripcion": "El 7 de Agosto, Los Alcázares y Rionegro: talleres, tiendas y un chiste para cada tiro.",
+  "fuerteJefe": "bolirana",
+  "premioMonedas": 450,
+  "premioTapas": 9,
+  "tiendas": 6,
+  "mapa": "mapa_barrios_unidos",
+  "jefeSilueta": "sil_peter_monono"
+ },
+ {
+  "id": "chapinero",
+  "nombre": "Chapinero",
+  "color": "#C792EA",
+  "descripcion": "Bares, el parche de streamers y un jefe que no juega gratis.",
+  "fuerteJefe": "tejo",
+  "premioMonedas": 500,
+  "premioTapas": 11,
+  "tiendas": 6,
+  "mapa": "mapa_chapinero",
+  "jefeSilueta": "sil_ryze_balin"
+ },
+ {
+  "id": "usaquen",
+  "nombre": "Usaquén",
+  "color": "#F78FB3",
+  "descripcion": "El norte: tiendas elegantes, la rana de siempre... y alguien que llega del gimnasio directo a la cancha.",
+  "fuerteJefe": "bolirana",
+  "premioMonedas": 600,
+  "premioTapas": 12,
+  "tiendas": 7,
+  "mapa": "mapa_usaquen",
+  "jefeSilueta": "sil_primo_kichan"
+ },
+ {
+  "id": "candelaria",
+  "nombre": "La Candelaria",
+  "color": "#FCD116",
+  "descripcion": "El centro histórico: aquí se jugó tejo desde antes de que existiera Bogotá.",
+  "fuerteJefe": "bolirana",
+  "premioMonedas": 700,
+  "premioTapas": 13,
+  "tiendas": 6,
+  "mapa": "mapa_candelaria",
+  "jefeSilueta": "sil_la_patrona"
+ },
+ {
+  "id": "suba",
+  "nombre": "Suba",
+  "color": "#5BA8FF",
+  "descripcion": "La localidad más grande y el último jefe de la familia.",
+  "fuerteJefe": "tejo",
+  "premioMonedas": 800,
+  "premioTapas": 15,
+  "tiendas": 6,
+  "mapa": "mapa_suba",
+  "jefeSilueta": "sil_chico_fijo_mao"
+ },
+ {
+  "id": "billar",
+  "nombre": "El Billar",
+  "color": "#D4AF37",
+  "descripcion": "La gran final de Bogotá. Nadie sabe quién te espera.",
+  "fuerteJefe": "?",
+  "premioMonedas": 2000,
+  "premioTapas": 50,
+  "tiendas": 0,
+  "mapa": "mapa_billar",
+  "jefeSilueta": "sil_dueno_billar"
+ }
+]

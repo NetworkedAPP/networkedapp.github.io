@@ -1,0 +1,138 @@
+[
+ {
+  "id": "don_ranon",
+  "nombre": "Don Ranón",
+  "rol": "Embajador del barrio",
+  "revelado": true,
+  "img": "don_ranon_cuerpo",
+  "texto": "El dueño de la cancha en Patio Bonito. Con su sombrero vueltiao y su mochila, te enseña a jugar, celebra tus moñonas y nunca pierde el buen humor."
+ },
+ {
+  "id": "mao_incognito",
+  "nombre": "???",
+  "rol": "Personaje misterioso",
+  "revelado": false,
+  "img": "sil_mao_incognito",
+  "texto": "Nadie sabe quién es... por ahora."
+ },
+ {
+  "id": "don_chepe",
+  "nombre": "???",
+  "rol": "Anfitrión",
+  "revelado": false,
+  "img": "sil_don_chepe",
+  "texto": "Aquí todos son de la casa."
+ },
+ {
+  "id": "dona_tere",
+  "nombre": "???",
+  "rol": "Jefa de Kennedy",
+  "revelado": false,
+  "img": "sil_dona_tere",
+  "texto": "Reina de la rana. Siempre pregunta si ya comiste."
+ },
+ {
+  "id": "prima_chispas",
+  "nombre": "???",
+  "rol": "Jefa de Bosa",
+  "revelado": false,
+  "img": "sil_prima_chispas",
+  "texto": "Habla poco, apunta mucho."
+ },
+ {
+  "id": "wilber",
+  "nombre": "???",
+  "rol": "Jefe de Fontibón",
+  "revelado": false,
+  "img": "sil_wilber",
+  "texto": "Juega por diversión... pero gana por costumbre."
+ },
+ {
+  "id": "malupeleon",
+  "nombre": "???",
+  "rol": "Jefa de Engativá",
+  "revelado": false,
+  "img": "sil_malupeleon",
+  "texto": "Juega rápido porque quiere dormir temprano."
+ },
+ {
+  "id": "peter_monono",
+  "nombre": "???",
+  "rol": "Jefe de Barrios Unidos",
+  "revelado": false,
+  "img": "sil_peter_monono",
+  "texto": "Tiene un chiste para cada tiro."
+ },
+ {
+  "id": "ryze_balin",
+  "nombre": "???",
+  "rol": "Jefe de Chapinero",
+  "revelado": false,
+  "img": "sil_ryze_balin",
+  "texto": "Aquí nada es gratis."
+ },
+ {
+  "id": "primo_kichan",
+  "nombre": "???",
+  "rol": "Jefe de Usaquén",
+  "revelado": false,
+  "img": "sil_primo_kichan",
+  "texto": "Entrena hasta para jugar."
+ },
+ {
+  "id": "la_patrona",
+  "nombre": "???",
+  "rol": "Jefa de La Candelaria",
+  "revelado": false,
+  "img": "sil_la_patrona",
+  "texto": "Aquí todo pasa por ella."
+ },
+ {
+  "id": "chico_fijo_mao",
+  "nombre": "???",
+  "rol": "Jefe de Suba",
+  "revelado": false,
+  "img": "sil_chico_fijo_mao",
+  "texto": "Le encanta enseñar... y ganar."
+ },
+ {
+  "id": "aylinchis",
+  "nombre": "???",
+  "rol": "Rival del barrio",
+  "revelado": false,
+  "img": "sil_aylinchis",
+  "texto": "Alegre, competitiva y con falda tricolor."
+ },
+ {
+  "id": "chuseje",
+  "nombre": "???",
+  "rol": "Creador de RABOTE",
+  "revelado": false,
+  "img": "sil_chuseje",
+  "texto": "Todo por la historia."
+ },
+ {
+  "id": "brentshark",
+  "nombre": "???",
+  "rol": "Streamer",
+  "revelado": false,
+  "img": "sil_brentshark",
+  "texto": "Un tiburón de la bolirana."
+ },
+ {
+  "id": "bmd_05",
+  "nombre": "???",
+  "rol": "Streamer",
+  "revelado": false,
+  "img": "sil_bmd_05",
+  "texto": "Juega como si estuviera en directo."
+ },
+ {
+  "id": "dueno_billar",
+  "nombre": "???",
+  "rol": "Jefe final",
+  "revelado": false,
+  "img": "sil_dueno_billar",
+  "texto": "Te espera en El Billar."
+ }
+]

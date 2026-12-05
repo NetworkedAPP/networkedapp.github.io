@@ -1,0 +1,107 @@
+[
+ {
+  "nombre": "Tejo Rojinegro",
+  "tipo": "tejo",
+  "rareza": "comun",
+  "img": "item_tejo_rojinegro",
+  "oculto": false
+ },
+ {
+  "nombre": "Bola Ónix",
+  "tipo": "bola",
+  "rareza": "comun",
+  "img": "item_bola_onix",
+  "oculto": false
+ },
+ {
+  "nombre": "Argolla Roja",
+  "tipo": "argolla",
+  "rareza": "comun",
+  "img": "item_argolla_roja",
+  "oculto": false
+ },
+ {
+  "nombre": "Tejo Acero",
+  "tipo": "tejo",
+  "rareza": "rara",
+  "img": "item_tejo_acero",
+  "oculto": false
+ },
+ {
+  "nombre": "Bola Zafiro",
+  "tipo": "bola",
+  "rareza": "rara",
+  "img": "item_bola_zafiro",
+  "oculto": false
+ },
+ {
+  "nombre": "Argolla Luna",
+  "tipo": "argolla",
+  "rareza": "rara",
+  "img": "item_argolla_luna",
+  "oculto": false
+ },
+ {
+  "nombre": "Grieta Glacial",
+  "tipo": "tejo",
+  "rareza": "epica",
+  "img": "item_tejo_grieta",
+  "oculto": false
+ },
+ {
+  "nombre": "Bola Galaxia",
+  "tipo": "bola",
+  "rareza": "epica",
+  "img": "item_bola_galaxia",
+  "oculto": false
+ },
+ {
+  "nombre": "Fractura Verde",
+  "tipo": "argolla",
+  "rareza": "epica",
+  "img": "item_argolla_fractura",
+  "oculto": false
+ },
+ {
+  "nombre": "Runa de Fuego",
+  "tipo": "tejo",
+  "rareza": "legendaria",
+  "img": "item_tejo_runa_fuego",
+  "oculto": false
+ },
+ {
+  "nombre": "Núcleo de Tormenta",
+  "tipo": "bola",
+  "rareza": "legendaria",
+  "img": "item_bola_tormenta",
+  "oculto": false
+ },
+ {
+  "nombre": "Argolla Trueno",
+  "tipo": "argolla",
+  "rareza": "legendaria",
+  "img": "item_argolla_trueno",
+  "oculto": false
+ },
+ {
+  "nombre": "???",
+  "tipo": "tejo",
+  "rareza": "exclusiva",
+  "img": "item_tejo_ome_pato",
+  "oculto": true
+ },
+ {
+  "nombre": "???",
+  "tipo": "bola",
+  "rareza": "exclusiva",
+  "img": "item_bola_monona",
+  "oculto": true
+ },
+ {
+  "nombre": "???",
+  "tipo": "argolla",
+  "rareza": "exclusiva",
+  "img": "item_argolla_bendita",
+  "oculto": true
+ }
+]
