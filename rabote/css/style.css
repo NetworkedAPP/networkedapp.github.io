@@ -233,7 +233,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 .ejemplo{display:grid;grid-template-columns:240px 1fr;gap:24px;margin-top:26px;border-radius:24px;overflow:hidden;background:linear-gradient(120deg,#16123d,#1b2563);border:1px solid rgba(160,110,255,.45)}
 .ejemplo__foto{display:flex;align-items:flex-end;justify-content:center;padding-top:16px;background:url(../assets/img/jhsp_estudio.webp) center/cover}
-.ejemplo__foto img{width:200px}
+.ejemplo__foto img{width:210px;margin-bottom:10px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
 .ejemplo__txt{padding:24px 24px 24px 0;min-width:0}
 .ejemplo h3{font-size:32px;color:#b98bff;margin-bottom:6px}
 .ejemplo p{margin:0;color:var(--gris)}
