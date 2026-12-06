@@ -122,7 +122,9 @@ textarea{resize:vertical}
 <section class="sec" id="s-crear"><h1>Crear torneo</h1><div class="sub">Torneos especiales, de lives o de negocios. Los jugadores los ven en Torneos › Locales y entran con el código.</div>
 <div class="card"><h3>Datos del torneo</h3>
 <div class="row"><div class="f"><label>Código (4 a 15 letras o números, sin espacios)</label><input id="l-cod" placeholder="navidad68"></div><div class="f"><label>Nombre</label><input id="l-n" placeholder="Torneo Navideño"></div><div class="f"><label>Juego</label><select id="l-j"><option value="rana">Rana</option><option value="bolirana">Bolirana</option><option value="tejo">Tejo</option></select></div></div><br>
-<div class="row"><div class="f"><label>Empieza</label><input type="datetime-local" id="l-ini"></div><div class="f"><label>Duración (minutos)</label><input id="l-dur" value="60"></div><div class="f"><label>Intentos por jugador (0 = sin límite)</label><input id="l-int" value="3"></div><div class="f"><label>Tiros</label><select id="l-tir"><option>10</option><option selected>20</option><option>30</option></select></div></div><br>
+<div class="row"><div class="f"><label>Empieza</label><input type="datetime-local" id="l-ini"></div><div class="f"><label>Duración (minutos)</label><input id="l-dur" value="60"></div><div class="f"><label>Intentos por jugador (0 = sin límite)</label><input id="l-int" value="3"></div><div class="f"><label>Tiros</label><select id="l-tir"><option>10</option><option selected>20</option><option>30</option></select></div>
+<div class="f"><label>Modo de juego</label><select id="l-loco"><option value="">Clásico</option><option value="1">🤪 Loco (Rana Loca, Bolirana Loca o Tejo de Mechas)</option></select></div></div>
+<div class="muted" style="margin:6px 0 0">El modo Loco solo lo pueden jugar los que tengan la versión 1.0.25 o más nueva.</div><br>
 <div class="row"><div class="f"><label>Premio (texto)</label><input id="l-pre" placeholder="Una cerveza / 2.000 monedas"></div><div class="f"><label>Tipo</label><select id="l-tipo"><option value="vivo">En vivo (desde cualquier lugar)</option><option value="local">En un negocio</option></select></div><div class="f"><label>Negocio (opcional)</label><input id="l-neg"></div><button class="btn g" id="crear-local">Crear torneo</button></div></div><div class="card"><h3>Cómo lo ve el jugador</h3><p class="muted" style="margin:0">En el juego entra a <b>Torneos › Locales</b>, escribe el código (o lo encuentra en la lista si es "En vivo") y juega sus intentos mientras el torneo está abierto. La tabla se ve en vivo aquí en <b>Torneos</b>.</p></div></section>
 
 <section class="sec" id="s-codigos"><h1>Códigos de regalo</h1><div class="sub">Funcionan ya en el juego: el jugador los escribe en Perfil › Códigos</div>
@@ -404,7 +406,7 @@ async function cargarLocales() {
     const l = Object.entries(v).filter(([, t]) => t && t.fin > a - 30 * 86400000).sort((x, y) => y[1].ini - x[1].ini);
     const est = t => t.ini > a ? '<span class="tag pr">Próximo</span>' : t.fin > a ? '<span class="tag ok">En juego</span>' : '<span class="tag no">Terminó</span>';
     $("locales").innerHTML = l.length ? "<tr><th>Código</th><th>Nombre</th><th>Juego</th><th>Empieza</th><th>Estado</th><th>⭐ Oficial del Live</th><th></th></tr>" + l.map(([c, t]) =>
-      `<tr><td>${esc(t.cd || c)}</td><td>${esc(t.n)}</td><td>${nombreJuego(t.j)}</td><td>${new Date(t.ini).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"})}</td><td>${est(t)}</td><td><label class="sw" title="Cuenta para el Podio histórico"><input type="checkbox" data-oficial="${esc(c)}" ${t.of ? "checked" : ""}><span></span></label></td><td>${t.fin > a ? `<button class="btn r mini" data-cerrar="${esc(c)}">Terminar ya</button>` : ""}</td></tr>`).join("") : "<tr><td class='muted'>No hay torneos locales en los últimos 30 días.</td></tr>";
+      `<tr><td>${esc(t.cd || c)}</td><td>${esc(t.n)}</td><td>${nombreJuego(t.j)}${t.loco ? " 🤪 Loco" : ""}</td><td>${new Date(t.ini).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"})}</td><td>${est(t)}</td><td><label class="sw" title="Cuenta para el Podio histórico"><input type="checkbox" data-oficial="${esc(c)}" ${t.of ? "checked" : ""}><span></span></label></td><td>${t.fin > a ? `<button class="btn r mini" data-cerrar="${esc(c)}">Terminar ya</button>` : ""}</td></tr>`).join("") : "<tr><td class='muted'>No hay torneos locales en los últimos 30 días.</td></tr>";
   } catch (e) { $("locales").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
 }
 $("locales").onchange = async e => {
@@ -424,6 +426,7 @@ $("crear-local").onclick = async () => {
   if (!ini) return toast("Elige cuándo empieza", true);
   const t = {n: $("l-n").value.trim().slice(0, 40), b: "", pat: "", j: $("l-j").value, ini, fin: ini + dur * 60000, int: Math.max(0, Math.min(50, parseInt($("l-int").value) || 0)), tir: parseInt($("l-tir").value), mesas: 0,
     tipo: $("l-tipo").value, pre: ($("l-pre").value.trim() || "Premio sorpresa").slice(0, 40), ins: "Gratis", org: auth.currentUser.uid, neg: $("l-neg").value.trim().slice(0, 40), dir: "", hor: "", red: "", cd: cd.slice(0, 15)};
+  if ($("l-loco").value) t.loco = true;
   try {
     const ya = await leer("locales/" + c);
     if (ya && ya.fin > Date.now() - 2592000000 && !confirm("Ya existe un torneo con ese código. ¿Reemplazarlo?")) return;
