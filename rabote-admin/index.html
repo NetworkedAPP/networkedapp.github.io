@@ -149,7 +149,8 @@ textarea{resize:vertical}
 <div class="editor"><div class="campos">
 <div class="f"><label>Título (corto y llamativo)</label><input id="a-t" maxlength="40"></div>
 <div class="f"><label>Texto</label><textarea id="a-x" rows="3" maxlength="160"></textarea></div>
-<div class="row"><div class="f"><label>Texto del botón</label><input id="a-b" maxlength="20"></div><div class="f" style="flex:2"><label>Enlace del botón (opcional)</label><input id="a-u" placeholder="https://..."></div></div>
+<div class="row"><div class="f"><label>Texto del botón</label><input id="a-b" maxlength="20"></div><div class="f"><label>El botón lleva a</label><select id="a-dest"><option value="">Nada (solo cierra)</option><option value="ranked">⚔ Ranked</option><option value="pase">Pase de Batalla</option><option value="novedades">Novedades</option><option value="tienda">La Tienda</option><option value="torneos">Torneos</option><option value="semanal">Torneo Semanal (ligas)</option><option value="diario">Reto Diario</option><option value="ruleta">La Ruleta</option><option value="retas">Retas del barrio</option><option value="album">El Álbum</option><option value="perfil">El Perfil</option><option value="invitar">Invitar amigos</option><option value="amigos">Amigos</option><option value="historia">Modo Historia</option><option value="multijugador">Multijugador (salas)</option><option value="jugar">Jugar</option><option value="url">Un enlace…</option></select></div><div class="f" style="flex:2" id="a-u-caja"><label>Enlace (si elegiste enlace)</label><input id="a-u" placeholder="https://..."></div></div>
+<p class="muted" style="margin:-4px 0 10px;font-size:12px">Llevar a una pantalla del juego funciona desde la versión 1.0.26 (en versiones anteriores el botón solo cierra el aviso). Ranked solo abre si está encendido.</p>
 <div class="row"><div class="f"><label>Color</label><select id="a-tema"><option value="oro">Dorado</option><option value="verde">Verde WhatsApp</option><option value="rojo">Rojo</option><option value="morado">Morado</option><option value="azul">Azul</option></select></div>
 <div class="f"><label>¿Cuántas veces le sale a cada jugador?</label><select id="a-frec"><option value="una">Una sola vez</option><option value="dia" selected>Una vez al día</option><option value="siempre">Cada vez que abre el juego</option></select></div></div>
 <div class="row"><div class="f"><label>Desde</label><input type="date" id="a-d"></div><div class="f"><label>Hasta (incluido)</label><input type="date" id="a-h"></div></div>
@@ -188,7 +189,7 @@ textarea{resize:vertical}
 <div class="card"><h3>Nueva tarjeta</h3>
 <div class="row"><div class="f"><label>Etiqueta de arriba</label><input id="n-etq" maxlength="14" value="¡NUEVO!"></div><div class="f" style="flex:2"><label>Título</label><input id="n-t" maxlength="40" placeholder="Torneo Navideño"></div><div class="f"><label>Ícono</label><select id="n-icono"><option value="">Ninguno</option><option value="trofeo">Trofeo</option><option value="rana">Rana</option><option value="bolirana">Bolirana</option><option value="tejo">Tejo</option></select></div></div><br>
 <div class="f"><label>Texto</label><textarea id="n-x" rows="4" maxlength="400"></textarea></div><br>
-<div class="row"><div class="f"><label>Texto del botón (opcional)</label><input id="n-b" maxlength="22" placeholder="Ver la tienda"></div><div class="f"><label>El botón lleva a</label><select id="n-u"><option value="tienda">La Tienda</option><option value="torneos">Torneos</option><option value="ruleta">La Ruleta</option><option value="url">Un enlace…</option></select></div><div class="f" style="flex:2"><label>Enlace (si elegiste enlace)</label><input id="n-url" placeholder="https://..."></div></div><br>
+<div class="row"><div class="f"><label>Texto del botón (opcional)</label><input id="n-b" maxlength="22" placeholder="Ver la tienda"></div><div class="f"><label>El botón lleva a</label><select id="n-u"><option value="tienda">La Tienda</option><option value="torneos">Torneos</option><option value="ruleta">La Ruleta</option><option value="ranked">⚔ Ranked (1.0.26)</option><option value="pase">Pase de Batalla (1.0.26)</option><option value="diario">Reto Diario (1.0.26)</option><option value="retas">Retas del barrio (1.0.26)</option><option value="album">El Álbum (1.0.26)</option><option value="invitar">Invitar amigos (1.0.26)</option><option value="historia">Modo Historia (1.0.26)</option><option value="multijugador">Multijugador (1.0.26)</option><option value="url">Un enlace…</option></select></div><div class="f" style="flex:2"><label>Enlace (si elegiste enlace)</label><input id="n-url" placeholder="https://..."></div></div><br>
 <div class="row"><div class="f"><label>Color</label><select id="n-tema"><option value="oro">Dorado</option><option value="verde">Verde</option><option value="rojo">Rojo</option><option value="morado">Morado</option><option value="azul">Azul</option></select></div><div class="f"><label>Orden (1 = primera)</label><input id="n-orden" type="number" value="1" min="1"></div><div class="f"><label>Desde</label><input type="date" id="n-d"></div><div class="f"><label>Hasta (incluido)</label><input type="date" id="n-h"></div><button class="btn g" id="n-guardar">📰 Publicar</button></div></div>
 <div class="card"><h3>Tarjetas publicadas</h3><table id="n-lista"></table></div></section>
 
@@ -343,7 +344,7 @@ $("jug-stats").onclick = async e => {
 $("recargar").onclick = e => { e.preventDefault(); cargarResumen(); };
 
 // ======================= JUGADORES
-let perfiles = null, bloqueados = {}, etiquetas = {};
+let perfiles = null, bloqueados = {}, etiquetas = {}, advertencias = {};
 const ETQ = {"": "Sin etiqueta", jefe: "♛ Jefe verdadero", streamer: "● Streamer", negocio: "◆ Dueño de negocio", creador: "★ Creador de contenido", aliado: "✦ Aliado RABOTE", moderador: "✔ Moderador", leyenda: "♛ Leyenda"};
 async function buscar() {
   const q = $("q").value.trim().toLowerCase();
@@ -353,6 +354,7 @@ async function buscar() {
     if (!perfiles) perfiles = await leer("perfiles") || {};
     bloqueados = await leer("bloqueados").catch(() => ({})) || {};
     etiquetas = await leer("etiquetas").catch(() => ({})) || {};
+    advertencias = await leer("advertencias").catch(() => ({})) || {};
     const l = Object.entries(perfiles).filter(([, p]) => String(p.n || "").toLowerCase().includes(q)).slice(0, 20);
     $("resultados").innerHTML = l.length ? l.map(([uid, p]) => fichaJugador(uid, p)).join("") : "<div class='card muted'>No se encontró a nadie con ese nombre.</div>";
   } catch (e) { toast("No se pudo buscar: " + e.message, true); }
@@ -368,7 +370,7 @@ function fichaJugador(uid, p) {
   <tr><td>${p.lv ?? "—"}</td><td>${p.pn ?? 0}/${p.pt ?? "?"} · ${p.so === "ios" ? "iPhone" : "Android"}</td><td>${miles(st.partidas)}</td><td>${miles(st.ganadas)}</td><td>${miles(st.torneos_campeon)}</td><td>${esc(p.cod || "—")}</td><td>${vio}</td></tr></table>
   <p class="muted" style="margin:10px 0 0">${art ? "Artículos — " + esc(art) : "Colección: sale cuando actualice a la 1.0.23"}<br><span style="font-size:12px">Identificador: ${esc(uid)}</span></p>
   <div class="row" style="margin-top:10px;align-items:center"><span class="muted" style="font-weight:700">🏷️ Etiqueta:</span><select data-etq="${esc(uid)}">${Object.entries(ETQ).map(([k, n]) => `<option value="${k}" ${(etiquetas[uid] || {}).t === k || (!etiquetas[uid] && k === "") ? "selected" : ""}>${n}</option>`).join("")}</select><input data-etqx="${esc(uid)}" maxlength="24" placeholder="Nombre propio (opcional)" value="${esc((etiquetas[uid] || {}).x || "")}" style="max-width:200px"><input data-etqd="${esc(uid)}" maxlength="90" placeholder="Descripción propia (opcional)" value="${esc((etiquetas[uid] || {}).d || "")}" style="min-width:240px;flex:1"><button class="btn g mini" data-etqok="${esc(uid)}">Guardar etiqueta</button></div>
-  <div class="row" style="margin-top:10px"><button class="btn am mini" data-regalar="${esc(uid)}" data-n="${esc(p.n)}">🎁 Regalar</button>${bloqueados[uid] ? `<button class="btn s mini" data-desbloquear="${esc(uid)}" data-n="${esc(p.n)}">✅ Desbloquear</button> <span class="tag no">⛔ Bloqueado</span>` : `<button class="btn r mini" data-bloquear="${esc(uid)}" data-n="${esc(p.n)}">⛔ Bloquear (tramposo)</button>`}</div></div>`;
+  <div class="row" style="margin-top:10px"><button class="btn am mini" data-regalar="${esc(uid)}" data-n="${esc(p.n)}">🎁 Regalar</button>${bloqueados[uid] ? `<button class="btn s mini" data-desbloquear="${esc(uid)}" data-n="${esc(p.n)}">✅ Desbloquear</button> <span class="tag no">⛔ Bloqueado</span>` : `<button class="btn r mini" data-bloquear="${esc(uid)}" data-n="${esc(p.n)}">⛔ Bloquear (tramposo)</button>`} ${advertencias[uid] ? `<button class="btn s mini" data-sinadv="${esc(uid)}" data-n="${esc(p.n)}">Quitar advertencia</button> <span class="tag pr">⚠️ Debe cambiar el nombre${advertencias[uid].n ? " «" + esc(advertencias[uid].n) + "»" : ""}</span>` : `<button class="btn am mini" data-advnombre="${esc(uid)}" data-n="${esc(p.n)}">⚠️ Pedir cambio de nombre</button>`}</div></div>`;
 }
 $("buscar").onclick = buscar; $("q").onkeydown = e => { if (e.key === "Enter") buscar(); };
 
@@ -506,6 +508,8 @@ const PLANTILLAS = [
   ["🎁 Regalo", {t: "¡Tienes un regalo!", x: "Usa el código RABOTE en Perfil › Códigos y reclama tu premio.", b: "Reclamar", u: "", tema: "morado", frec: "una"}],
   ["✏️ En blanco", {t: "", x: "", b: "", u: "", tema: "oro", frec: "dia"}]];
 PLANTILLAS.forEach(([n, v]) => { const b = document.createElement("button"); b.textContent = n; b.onclick = () => { for (const k of ["t", "x", "b", "u", "tema", "frec"]) $("a-" + k).value = v[k]; vistaAviso(); }; $("plantillas").appendChild(b); });
+function destAviso() { $("a-u-caja").style.display = $("a-dest").value == "url" ? "block" : "none"; }
+$("a-dest").onchange = destAviso; destAviso();
 function vistaAviso() {
   const c = TEMAS[$("a-tema").value] || TEMAS.oro;
   $("pv-aviso").style.borderColor = c; $("pv-t").style.color = c;
@@ -530,7 +534,7 @@ async function cargarConfig() {
     const frecTx = {una: "una sola vez", dia: "una vez al día", siempre: "cada vez que abren"}[av.frec || "dia"];
     $("est-aviso").innerHTML = `<h3>📣 Aviso</h3>` + (av.t ? `<div class="big">${esc(av.t)}</div><span class="tag ${avActivo ? "ok" : "pr"}">${avActivo ? "Saliendo ahora" : "Programado"}</span> <span class="muted">${av.d ? "del " + esc(av.d) : ""} ${av.h ? "al " + esc(av.h) : ""} · ${frecTx}</span>` : `<span class="muted">No hay aviso. Elige una plantilla abajo.</span>`);
     $("quitar-aviso").style.display = av.t ? "inline-block" : "none";
-    if (av.t && !cargarConfig._av) { cargarConfig._av = 1; for (const k of ["t", "x", "b", "u", "d", "h"]) $("a-" + k).value = av[k] || ""; $("a-tema").value = av.tema || "oro"; $("a-frec").value = av.frec || "dia"; }
+    if (av.t && !cargarConfig._av) { cargarConfig._av = 1; for (const k of ["t", "x", "b", "d", "h"]) $("a-" + k).value = av[k] || ""; const esUrl = /^https?:\/\//.test(av.u || ""); $("a-dest").value = esUrl ? "url" : (av.u || ""); $("a-u").value = esUrl ? av.u : ""; destAviso(); $("a-tema").value = av.tema || "oro"; $("a-frec").value = av.frec || "dia"; }
     const lv = c.live || {};
     const est = !lv.ini ? "" : a < lv.ini ? "Programado" : a < lv.fin ? "🔴 En vivo ahora" : "Terminó";
     $("est-live").innerHTML = `<h3>🔴 Live</h3>` + (lv.ini ? `<div class="big">${esc(lv.t)}</div><span class="tag ${est.includes("vivo") ? "no" : est == "Terminó" ? "" : "pr"}">${est}</span> <span class="muted">${esc(lv.plat || "")} · ${fecha(lv.ini)}</span>` : `<span class="muted">No hay live programado.</span>`);
@@ -563,10 +567,40 @@ $("url-live").onclick = async () => {
 };
 $("guardar-aviso").onclick = async () => {
   if (!$("a-t").value.trim()) return toast("Ponle un título al aviso", true);
-  if ($("a-u").value.trim() && !/^https?:\/\//.test($("a-u").value.trim())) return toast("El enlace debe empezar con https://", true);
+  const destino = $("a-dest").value == "url" ? $("a-u").value.trim() : $("a-dest").value;
+  if ($("a-dest").value == "url" && !/^https?:\/\//.test(destino)) return toast("El enlace debe empezar con https://", true);
+  if (destino && !$("a-b").value.trim()) return toast("Escribe el texto del botón (ej. ¡Vamos!)", true);
   if ($("a-h").value && $("a-d").value && $("a-h").value < $("a-d").value) return toast("La fecha 'Hasta' es antes de 'Desde'", true);
-  try { await escribir("config/aviso", {id: Date.now(), t: $("a-t").value.trim(), x: $("a-x").value.trim(), b: $("a-b").value.trim(), u: $("a-u").value.trim(), tema: $("a-tema").value, frec: $("a-frec").value, d: $("a-d").value, h: $("a-h").value}); toast("📣 Aviso publicado"); cargarConfig(); } catch (e) { toast(e.message, true); }
+  try { await escribir("config/aviso", {id: Date.now(), t: $("a-t").value.trim(), x: $("a-x").value.trim(), b: $("a-b").value.trim(), u: destino, tema: $("a-tema").value, frec: $("a-frec").value, d: $("a-d").value, h: $("a-h").value}); toast("📣 Aviso publicado"); cargarConfig(); } catch (e) { toast(e.message, true); }
 };
+
+// ======================= ADVERTENCIA DE NOMBRE (1.0.26)
+// No banea: le pone un nombre temporal (para que el otro no se vea en el ranking ni en las tablas)
+// y al jugador le sale la advertencia cada vez que abre el juego, hasta que escriba un nombre nuevo.
+const CLAVES_ELO = ["rana", "bolirana", "tejo", "rana_loca", "bolirana_loca", "tejo_mechas"];
+async function renombrar(ruta, nombre) { const v = await leer(ruta).catch(() => null); if (v && typeof v === "object" && "n" in v) await escribir(ruta + "/n", nombre); }
+async function pedirNombre(uid, n) {
+  let tmp = prompt(`Pedir cambio de nombre a «${n}».\n\nNo lo banea. Mientras lo cambia, ¿con qué nombre temporal debe aparecer en el ranking y en las tablas? (máximo 18 letras)`, "Sin nombre");
+  if (tmp === null) return;
+  tmp = tmp.trim().slice(0, 18) || "Sin nombre";
+  const x = prompt("Mensaje para el jugador (déjalo vacío para usar el de siempre):\n\n«Tu nombre de usuario no cumple las normas de RABOTE. Cámbialo por otro: si no lo cambias, tu cuenta será retirada del juego.»", "");
+  if (x === null) return;
+  try {
+    const adv = {n: n || "", tmp, u: Date.now()}; if (x.trim()) adv.x = x.trim().slice(0, 200);
+    await escribir("advertencias/" + uid, adv);
+    const rutas = [`perfiles/${uid}`, `torneos/${semana()}/${uid}`, `retos/${diaId()}/${uid}`];
+    for (const j of CLAVES_ELO) rutas.push(`elo/${j}/${uid}`, `cola/${j}/${uid}`);
+    for (const j of ["rana", "bolirana", "tejo"]) rutas.push(`duelos/${j}/${uid}`);
+    await Promise.allSettled(rutas.map(r => renombrar(r, tmp)));
+    advertencias[uid] = adv; if (perfiles && perfiles[uid]) perfiles[uid].n = tmp;
+    toast(`⚠️ Advertencia enviada: ya aparece como «${tmp}»`);
+    $("q").value = tmp; buscar();
+  } catch (e) { toast("No se pudo: " + e.message, true); }
+}
+async function quitarAdvertencia(uid, n) {
+  if (!confirm(`¿Quitar la advertencia de ${n}? (No le devuelve el nombre anterior: se queda con el que tenga ahora.)`)) return;
+  try { await borrar("advertencias/" + uid); delete advertencias[uid]; toast("Advertencia quitada"); buscar(); } catch (e) { toast("No se pudo: " + e.message, true); }
+}
 
 // ======================= BLOQUEAR
 async function bloquear(uid, n, luego) {
@@ -587,6 +621,8 @@ $("resultados").onclick = async e => {
   const g = e.target.closest("[data-regalar]");
   if (g) { ver("regalos", [...document.querySelectorAll("nav a")].find(a => a.textContent.includes("Regalos"))); elegidos[g.dataset.regalar] = g.dataset.n; $("g-para").value = "uno"; paraCambio(); pintarElegidos(); return; }
   const bl = e.target.closest("[data-bloquear]"); if (bl) return bloquear(bl.dataset.bloquear, bl.dataset.n, buscar);
+  const an = e.target.closest("[data-advnombre]"); if (an) return pedirNombre(an.dataset.advnombre, an.dataset.n);
+  const sa = e.target.closest("[data-sinadv]"); if (sa) return quitarAdvertencia(sa.dataset.sinadv, sa.dataset.n);
   const db = e.target.closest("[data-desbloquear]"); if (!db) return;
   if (!confirm(`¿Desbloquear a ${db.dataset.n}?`)) return;
   try { await borrar("bloqueados/" + db.dataset.desbloquear); delete bloqueados[db.dataset.desbloquear]; toast("Desbloqueado"); buscar(); } catch (er) { toast(er.message, true); }
