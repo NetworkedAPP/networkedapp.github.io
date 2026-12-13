@@ -112,6 +112,18 @@ textarea{resize:vertical}
 <div class="card"><div class="row"><div class="f"><label>Nombre o parte del nombre</label><input id="q" placeholder="Ej: Leidy"></div><button class="btn" id="buscar">Buscar</button></div></div>
 <div id="resultados"></div></section>
 
+<section class="sec" id="s-nombres"><h1>Todos los nombres</h1><div class="sub">Todos los jugadores con perfil (versión 1.0.21 o más nueva), para revisar que los nombres cumplan las normas</div>
+<div class="mini-k" id="nom-k"></div>
+<div class="card"><div class="row"><div class="f"><label>Buscar</label><input id="nom-q" placeholder="Nombre o parte del nombre"></div>
+<div class="f"><label>Mostrar</label><select id="nom-ver"><option value="pend">Sin revisar</option><option value="sosp">Solo los que el panel marca para revisar</option><option value="adv">Con advertencia enviada</option><option value="rev">Ya revisados</option><option value="todos">Todos</option></select></div>
+<div class="f"><label>Orden</label><select id="nom-orden"><option value="nuevo">Los que jugaron más reciente</option><option value="az">Nombre (A a Z)</option><option value="nivel">Nivel (mayor primero)</option></select></div>
+<button class="btn s" id="nom-recargar">Actualizar</button></div>
+<div class="muted" style="margin-top:8px">«Para revisar» es solo una ayuda: el panel marca groserías comunes, nombres que se hacen pasar por el equipo, enlaces y teléfonos. La decisión es tuya. Lo que marcas como «Bien» se recuerda en este navegador; si el jugador cambia de nombre, vuelve a salir sin revisar.</div></div>
+<div class="card"><div class="row" style="align-items:center;margin-bottom:8px"><h3 id="nom-titulo" style="margin:0;flex:1">Jugadores</h3><button class="btn s mini" id="nom-pagina-bien">✔ Marcar esta página como «Bien»</button></div>
+<table id="nom-tabla"><tr><td class="muted">Cargando…</td></tr></table>
+<div class="row" style="justify-content:center;align-items:center;margin-top:12px"><button class="btn s mini" id="nom-ant">‹ Anterior</button><span class="muted" id="nom-pag" style="font-weight:700"></span><button class="btn s mini" id="nom-sig">Siguiente ›</button></div></div>
+</section>
+
 <section class="sec" id="s-torneos"><h1>Torneos</h1><div class="sub">Semanal, Diario y Locales · puedes quitar a un tramposo de la tabla</div>
 <div class="card"><div class="row"><div class="f"><label>Tabla</label><select id="tab-tipo"><option value="semana">Torneo Semanal</option><option value="dia">Torneo Diario</option></select></div>
 <div class="f"><label>Cuál</label><select id="tab-cual"></select></div><button class="btn s" id="ver-tabla">Ver</button></div></div>
@@ -273,14 +285,14 @@ const ordenar = l => l.sort((a, b) => (b.p - a.p) || (a.t - b.t));
 const fmtT = ms => `${(ms / 1000).toFixed(1)} s`;
 
 // --- menú
-const S = [["resumen","📊 Resumen"],["jugadores","👤 Jugadores"],["torneos","🏆 Torneos"],["crear","➕ Crear torneo"],["regalos","🎁 Regalos"],["codigos","🎟️ Códigos"],["lives","🔴 Lives y avisos"],["novedades","📰 Novedades"],["tienda","🛒 Tienda"],["control","⚙️ Control del juego"],["compras","💳 Compras"]];
+const S = [["resumen","📊 Resumen"],["jugadores","👤 Jugadores"],["nombres","📋 Todos los nombres"],["torneos","🏆 Torneos"],["crear","➕ Crear torneo"],["regalos","🎁 Regalos"],["codigos","🎟️ Códigos"],["lives","🔴 Lives y avisos"],["novedades","📰 Novedades"],["tienda","🛒 Tienda"],["control","⚙️ Control del juego"],["compras","💳 Compras"]];
 const GRUPOS = {resumen: "General", torneos: "Torneos", regalos: "Premios", lives: "Comunicación", tienda: "El juego"};
 S.forEach(([k, t], i) => { if (GRUPOS[k]) { const g = document.createElement("div"); g.className = "grupo"; g.textContent = GRUPOS[k]; $("nav").appendChild(g); } const a = document.createElement("a"); a.textContent = t; if (!i) a.className = "on"; a.onclick = () => ver(k, a); $("nav").appendChild(a); });
 const cargados = {};
 function ver(k, a) {
   document.querySelectorAll(".sec").forEach(s => s.classList.toggle("on", s.id == "s-" + k));
   document.querySelectorAll("nav a").forEach(x => x.classList.toggle("on", x == a));
-  if (!cargados[k]) { cargados[k] = true; ({torneos: cargarTorneos, crear: prepararCrear, codigos: cargarCodigos, lives: cargarConfig, regalos: cargarRegalos, novedades: cargarNovedades, tienda: cargarTienda, control: cargarControl, compras: cargarCompras})[k]?.(); }
+  if (!cargados[k]) { cargados[k] = true; ({nombres: cargarNombres, torneos: cargarTorneos, crear: prepararCrear, codigos: cargarCodigos, lives: cargarConfig, regalos: cargarRegalos, novedades: cargarNovedades, tienda: cargarTienda, control: cargarControl, compras: cargarCompras})[k]?.(); }
 }
 
 // --- entrar
@@ -373,6 +385,81 @@ function fichaJugador(uid, p) {
   <div class="row" style="margin-top:10px"><button class="btn am mini" data-regalar="${esc(uid)}" data-n="${esc(p.n)}">🎁 Regalar</button>${bloqueados[uid] ? `<button class="btn s mini" data-desbloquear="${esc(uid)}" data-n="${esc(p.n)}">✅ Desbloquear</button> <span class="tag no">⛔ Bloqueado</span>` : `<button class="btn r mini" data-bloquear="${esc(uid)}" data-n="${esc(p.n)}">⛔ Bloquear (tramposo)</button>`} ${advertencias[uid] ? `<button class="btn s mini" data-sinadv="${esc(uid)}" data-n="${esc(p.n)}">Quitar advertencia</button> <span class="tag pr">⚠️ Debe cambiar el nombre${advertencias[uid].n ? " «" + esc(advertencias[uid].n) + "»" : ""}</span>` : `<button class="btn am mini" data-advnombre="${esc(uid)}" data-n="${esc(p.n)}">⚠️ Pedir cambio de nombre</button>`}</div></div>`;
 }
 $("buscar").onclick = buscar; $("q").onkeydown = e => { if (e.key === "Enter") buscar(); };
+
+// ======================= TODOS LOS NOMBRES
+// La lista completa de jugadores para revisar los nombres. «Para revisar» es una ayuda automática
+// (no decide nada); lo ya revisado se recuerda en este navegador (uid + nombre).
+const NOM_POR_PAGINA = 50;
+let nomPagina = 0, nomLista = [];
+const NOM_MALAS = ["puta","puto","hpta","hijueputa","hijodeputa","gonorrea","malparid","marica","maric0","verga","pene","vagina","culo","mierda","pendej","zorra","perra","cabron","cabrón","chimba","pirobo","carechimba","coño","joder","polla","nazi","hitler","violad","porno","sexo","xxx","fuck","shit","bitch","nigg","dick","pussy","asshole","cock","porn","rape","whore","slut"];
+const NOM_EQUIPO = ["admin","moderador","soporte","oficial","rabote","networked","johnhansen","staff"];
+function nomPlano(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/[^a-zñ]/g, ""); }
+function nomMotivo(n, uid) {
+  const crudo = String(n || ""), p = nomPlano(crudo);
+  if (!crudo.trim()) return "Sin nombre";
+  const m = NOM_MALAS.find(x => p.includes(nomPlano(x))); if (m) return "Posible grosería";
+  if (/(https?:|www\.|\.com|\.co\b|\.net|@)/i.test(crudo)) return "Enlace o cuenta";
+  if ((crudo.match(/\d/g) || []).length >= 7) return "Parece un teléfono";
+  if (NOM_EQUIPO.some(x => p.includes(x)) && !(etiquetas[uid] || {}).t) return "Se parece al equipo";
+  if (/(.)\1{5,}/.test(crudo)) return "Letras repetidas";
+  return "";
+}
+function nomRevisados() { try { return JSON.parse(localStorage.getItem("rabote_nombres_ok") || "{}"); } catch (e) { return {}; } }
+function nomGuardar(r) { try { localStorage.setItem("rabote_nombres_ok", JSON.stringify(r)); } catch (e) {} }
+function nomEstaBien(r, uid, n) { return r[uid] === String(n || ""); }
+async function cargarNombres(forzar) {
+  $("nom-tabla").innerHTML = "<tr><td class='muted'>Cargando…</td></tr>";
+  try {
+    if (!perfiles || forzar === true) perfiles = await leer("perfiles") || {};
+    bloqueados = await leer("bloqueados").catch(() => ({})) || {};
+    etiquetas = await leer("etiquetas").catch(() => ({})) || {};
+    advertencias = await leer("advertencias").catch(() => ({})) || {};
+    nomPagina = 0; pintarNombres();
+  } catch (e) { $("nom-tabla").innerHTML = ""; toast("No se pudo cargar: " + e.message, true); }
+}
+function pintarNombres() {
+  const rev = nomRevisados(), q = $("nom-q").value.trim().toLowerCase(), ver = $("nom-ver").value, orden = $("nom-orden").value;
+  const todos = Object.entries(perfiles || {}).map(([uid, p]) => ({uid, p, n: String(p.n || ""), motivo: nomMotivo(p.n, uid), bien: nomEstaBien(rev, uid, p.n), adv: !!advertencias[uid]}));
+  const sosp = todos.filter(x => x.motivo && !x.bien && !x.adv).length, pend = todos.filter(x => !x.bien && !x.adv).length, conAdv = todos.filter(x => x.adv).length;
+  $("nom-k").innerHTML = `<div><small>Total de jugadores</small><b>${miles(todos.length)}</b></div><div><small>Sin revisar</small><b>${miles(pend)}</b></div><div><small>Para revisar (marcados)</small><b>${miles(sosp)}</b></div><div><small>Con advertencia</small><b>${miles(conAdv)}</b></div><div><small>Bloqueados</small><b>${miles(todos.filter(x => bloqueados[x.uid]).length)}</b></div>`;
+  let l = todos.filter(x => !q || x.n.toLowerCase().includes(q));
+  if (ver === "pend") l = l.filter(x => !x.bien && !x.adv);
+  else if (ver === "sosp") l = l.filter(x => x.motivo && !x.bien && !x.adv);
+  else if (ver === "adv") l = l.filter(x => x.adv);
+  else if (ver === "rev") l = l.filter(x => x.bien);
+  if (orden === "az") l.sort((a, b) => a.n.localeCompare(b.n, "es", {sensitivity: "base"}));
+  else if (orden === "nivel") l.sort((a, b) => (b.p.lv || 0) - (a.p.lv || 0));
+  else l.sort((a, b) => (b.p.u || 0) - (a.p.u || 0));
+  if (ver === "pend" && orden === "nuevo") l.sort((a, b) => (b.motivo ? 1 : 0) - (a.motivo ? 1 : 0));     // los marcados, arriba
+  nomLista = l;
+  const pags = Math.max(1, Math.ceil(l.length / NOM_POR_PAGINA)); nomPagina = Math.min(nomPagina, pags - 1);
+  const trozo = l.slice(nomPagina * NOM_POR_PAGINA, (nomPagina + 1) * NOM_POR_PAGINA);
+  $("nom-titulo").textContent = `${miles(l.length)} ${l.length === 1 ? "jugador" : "jugadores"}`;
+  $("nom-pag").textContent = `Página ${nomPagina + 1} de ${pags}`;
+  $("nom-ant").disabled = nomPagina <= 0; $("nom-sig").disabled = nomPagina >= pags - 1;
+  $("nom-pagina-bien").style.display = trozo.some(x => !x.bien && !x.adv) ? "" : "none";
+  $("nom-tabla").innerHTML = trozo.length ? "<tr><th>#</th><th>Nombre</th><th>Nivel</th><th>Celular</th><th>Última vez</th><th>Estado</th><th></th></tr>" + trozo.map((x, i) => {
+    const vio = x.p.u ? new Date(x.p.u).toLocaleDateString("es-CO", {day: "numeric", month: "short", year: "numeric"}) : "—";
+    const estado = bloqueados[x.uid] ? '<span class="tag no">⛔ Bloqueado</span>' : x.adv ? `<span class="tag no">⚠️ Advertido (era «${esc((advertencias[x.uid] || {}).n || "")}»)</span>` : x.bien ? '<span class="tag pr">✔ Bien</span>' : x.motivo ? `<span class="tag no">👀 ${esc(x.motivo)}</span>` : '<span class="muted">Sin revisar</span>';
+    const botones = x.adv ? `<button class="btn s mini" data-sinadv="${esc(x.uid)}" data-n="${esc(x.n)}">Quitar advertencia</button>` : `${x.bien ? `<button class="btn s mini" data-nomdes="${esc(x.uid)}">Deshacer</button>` : `<button class="btn s mini" data-nombien="${esc(x.uid)}">✔ Bien</button>`} <button class="btn mini" data-advnombre="${esc(x.uid)}" data-n="${esc(x.n)}">⚠️ Pedir cambio</button>`;
+    return `<tr><td class="muted">${nomPagina * NOM_POR_PAGINA + i + 1}</td><td><b style="font-size:16px">${esc(x.n) || "<span class='muted'>(vacío)</span>"}</b></td><td>${x.p.lv ?? "—"}</td><td>${x.p.so === "ios" ? "iPhone" : "Android"}</td><td>${vio}</td><td>${estado}</td><td style="text-align:right;white-space:nowrap">${botones} <button class="btn s mini" data-nomficha="${esc(x.n)}">Ficha</button></td></tr>`;
+  }).join("") : "<tr><td class='muted'>No hay jugadores con ese filtro.</td></tr>";
+}
+$("nom-q").oninput = () => { nomPagina = 0; pintarNombres(); };
+$("nom-ver").onchange = $("nom-orden").onchange = () => { nomPagina = 0; pintarNombres(); };
+$("nom-recargar").onclick = () => cargarNombres(true);
+$("nom-ant").onclick = () => { nomPagina--; pintarNombres(); scrollTo(0, 0); };
+$("nom-sig").onclick = () => { nomPagina++; pintarNombres(); scrollTo(0, 0); };
+$("nom-pagina-bien").onclick = () => {
+  const r = nomRevisados(); nomLista.slice(nomPagina * NOM_POR_PAGINA, (nomPagina + 1) * NOM_POR_PAGINA).forEach(x => { if (!x.adv) r[x.uid] = x.n; });
+  nomGuardar(r); pintarNombres(); toast("Página marcada como revisada");
+};
+$("nom-tabla").addEventListener("click", e => {
+  const b = e.target.closest("[data-nombien]"), d = e.target.closest("[data-nomdes]"), f = e.target.closest("[data-nomficha]");
+  if (b) { const r = nomRevisados(); r[b.dataset.nombien] = String((perfiles[b.dataset.nombien] || {}).n || ""); nomGuardar(r); pintarNombres(); }
+  if (d) { const r = nomRevisados(); delete r[d.dataset.nomdes]; nomGuardar(r); pintarNombres(); }
+  if (f) { $("q").value = f.dataset.nomficha; ver("jugadores", [...document.querySelectorAll("nav a")].find(a => a.textContent.includes("Jugadores"))); buscar(); }
+});
 
 // ======================= TORNEOS
 function opcionesTabla() {
@@ -594,12 +681,12 @@ async function pedirNombre(uid, n) {
     await Promise.allSettled(rutas.map(r => renombrar(r, tmp)));
     advertencias[uid] = adv; if (perfiles && perfiles[uid]) perfiles[uid].n = tmp;
     toast(`⚠️ Advertencia enviada: ya aparece como «${tmp}»`);
-    $("q").value = tmp; buscar();
+    if ($("s-nombres").classList.contains("on")) pintarNombres(); else { $("q").value = tmp; buscar(); }
   } catch (e) { toast("No se pudo: " + e.message, true); }
 }
 async function quitarAdvertencia(uid, n) {
   if (!confirm(`¿Quitar la advertencia de ${n}? (No le devuelve el nombre anterior: se queda con el que tenga ahora.)`)) return;
-  try { await borrar("advertencias/" + uid); delete advertencias[uid]; toast("Advertencia quitada"); buscar(); } catch (e) { toast("No se pudo: " + e.message, true); }
+  try { await borrar("advertencias/" + uid); delete advertencias[uid]; toast("Advertencia quitada"); if ($("s-nombres").classList.contains("on")) pintarNombres(); else buscar(); } catch (e) { toast("No se pudo: " + e.message, true); }
 }
 
 // ======================= BLOQUEAR
