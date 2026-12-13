@@ -441,7 +441,7 @@ function pintarNombres() {
   $("nom-tabla").innerHTML = trozo.length ? "<tr><th>#</th><th>Nombre</th><th>Nivel</th><th>Celular</th><th>Última vez</th><th>Estado</th><th></th></tr>" + trozo.map((x, i) => {
     const vio = x.p.u ? new Date(x.p.u).toLocaleDateString("es-CO", {day: "numeric", month: "short", year: "numeric"}) : "—";
     const estado = bloqueados[x.uid] ? '<span class="tag no">⛔ Bloqueado</span>' : x.adv ? `<span class="tag no">⚠️ Advertido (era «${esc((advertencias[x.uid] || {}).n || "")}»)</span>` : x.bien ? '<span class="tag pr">✔ Bien</span>' : x.motivo ? `<span class="tag no">👀 ${esc(x.motivo)}</span>` : '<span class="muted">Sin revisar</span>';
-    const botones = x.adv ? `<button class="btn s mini" data-sinadv="${esc(x.uid)}" data-n="${esc(x.n)}">Quitar advertencia</button>` : `${x.bien ? `<button class="btn s mini" data-nomdes="${esc(x.uid)}">Deshacer</button>` : `<button class="btn s mini" data-nombien="${esc(x.uid)}">✔ Bien</button>`} <button class="btn mini" data-advnombre="${esc(x.uid)}" data-n="${esc(x.n)}">⚠️ Pedir cambio</button>`;
+    const botones = x.adv ? `<button class="btn mini" data-nomre="${esc(x.uid)}">🔁 Poner el temporal otra vez</button> <button class="btn s mini" data-sinadv="${esc(x.uid)}" data-n="${esc(x.n)}">Quitar advertencia</button>` : `${x.bien ? `<button class="btn s mini" data-nomdes="${esc(x.uid)}">Deshacer</button>` : `<button class="btn s mini" data-nombien="${esc(x.uid)}">✔ Bien</button>`} <button class="btn mini" data-advnombre="${esc(x.uid)}" data-n="${esc(x.n)}">⚠️ Pedir cambio</button>`;
     return `<tr><td class="muted">${nomPagina * NOM_POR_PAGINA + i + 1}</td><td><b style="font-size:16px">${esc(x.n) || "<span class='muted'>(vacío)</span>"}</b></td><td>${x.p.lv ?? "—"}</td><td>${x.p.so === "ios" ? "iPhone" : "Android"}</td><td>${vio}</td><td>${estado}</td><td style="text-align:right;white-space:nowrap">${botones} <button class="btn s mini" data-nomficha="${esc(x.n)}">Ficha</button></td></tr>`;
   }).join("") : "<tr><td class='muted'>No hay jugadores con ese filtro.</td></tr>";
 }
@@ -460,6 +460,7 @@ $("nom-tabla").addEventListener("click", e => {
   if (d) { const r = nomRevisados(); delete r[d.dataset.nomdes]; nomGuardar(r); pintarNombres(); }
   const an = e.target.closest("[data-advnombre]"); if (an) return pedirNombre(an.dataset.advnombre, an.dataset.n);
   const sa = e.target.closest("[data-sinadv]"); if (sa) return quitarAdvertencia(sa.dataset.sinadv, sa.dataset.n);
+  const re = e.target.closest("[data-nomre]"); if (re) return reaplicarNombre(re.dataset.nomre);
   if (f) { $("q").value = f.dataset.nomficha; ver("jugadores", [...document.querySelectorAll("nav a")].find(a => a.textContent.includes("Jugadores"))); buscar(); }
 });
 
@@ -668,6 +669,30 @@ $("guardar-aviso").onclick = async () => {
 // y al jugador le sale la advertencia cada vez que abre el juego, hasta que escriba un nombre nuevo.
 const CLAVES_ELO = ["rana", "bolirana", "tejo", "rana_loca", "bolirana_loca", "tejo_mechas"];
 async function renombrar(ruta, nombre) { const v = await leer(ruta).catch(() => null); if (v && typeof v === "object" && "n" in v) await escribir(ruta + "/n", nombre); }
+// En las tablas de torneo las reglas solo aceptan un puntaje MEJOR que el que hay, así que cambiar
+// solo el nombre se rechaza. Se quita el registro y se vuelve a poner igual, con el nombre nuevo.
+async function renombrarTabla(ruta, nombre) {
+  const v = await leer(ruta).catch(() => null);
+  if (!v || typeof v !== "object" || !("n" in v) || v.n === nombre) return;
+  const nuevo = Object.assign({}, v, {n: nombre}); if (!(Number(nuevo.v) >= 25)) nuevo.v = 25;
+  await borrar(ruta);
+  try { await escribir(ruta, nuevo); } catch (e) { await escribir(ruta, Object.assign({}, v, {v: nuevo.v})).catch(() => {}); throw e; }
+}
+// Pone el nombre temporal en todas partes donde se ve al jugador. Devuelve en cuántos sitios falló.
+async function aplicarNombre(uid, tmp) {
+  const tareas = [renombrar(`perfiles/${uid}`, tmp), renombrarTabla(`torneos/${semana()}/${uid}`, tmp), renombrarTabla(`retos/${diaId()}/${uid}`, tmp)];
+  for (const j of CLAVES_ELO) tareas.push(renombrar(`elo/${j}/${uid}`, tmp), renombrar(`cola/${j}/${uid}`, tmp));
+  for (const j of ["rana", "bolirana", "tejo"]) tareas.push(renombrar(`duelos/${j}/${uid}`, tmp));
+  const loc = await leer("locales").catch(() => null);                 // los torneos de local que no han terminado
+  if (loc && typeof loc === "object") for (const [c, t] of Object.entries(loc)) if (t && Number(t.fin) > Date.now() - 86400000) tareas.push(renombrarTabla(`locales_tabla/${c}/${t.ini}/${uid}`, tmp));
+  const r = await Promise.allSettled(tareas);
+  return r.filter(x => x.status === "rejected").length;
+}
+async function reaplicarNombre(uid) {
+  const adv = advertencias[uid]; if (!adv) return;
+  try { const f = await aplicarNombre(uid, adv.tmp || "Sin nombre"); if (perfiles && perfiles[uid]) perfiles[uid].n = adv.tmp || "Sin nombre"; toast(f ? `Se aplicó, pero falló en ${f} sitio(s)` : `Nombre temporal puesto otra vez: «${adv.tmp || "Sin nombre"}»`, !!f); if ($("s-nombres").classList.contains("on")) pintarNombres(); }
+  catch (e) { toast("No se pudo: " + e.message, true); }
+}
 async function pedirNombre(uid, n) {
   let tmp = prompt(`Pedir cambio de nombre a «${n}».\n\nNo lo banea. Mientras lo cambia, ¿con qué nombre temporal debe aparecer en el ranking y en las tablas? (máximo 18 letras)`, "Sin nombre");
   if (tmp === null) return;
@@ -677,12 +702,9 @@ async function pedirNombre(uid, n) {
   try {
     const adv = {n: n || "", tmp, u: Date.now()}; if (x.trim()) adv.x = x.trim().slice(0, 200);
     await escribir("advertencias/" + uid, adv);
-    const rutas = [`perfiles/${uid}`, `torneos/${semana()}/${uid}`, `retos/${diaId()}/${uid}`];
-    for (const j of CLAVES_ELO) rutas.push(`elo/${j}/${uid}`, `cola/${j}/${uid}`);
-    for (const j of ["rana", "bolirana", "tejo"]) rutas.push(`duelos/${j}/${uid}`);
-    await Promise.allSettled(rutas.map(r => renombrar(r, tmp)));
+    const fallas = await aplicarNombre(uid, tmp);
     advertencias[uid] = adv; if (perfiles && perfiles[uid]) perfiles[uid].n = tmp;
-    toast(`⚠️ Advertencia enviada: ya aparece como «${tmp}»`);
+    toast(fallas ? `⚠️ Advertencia enviada, pero el nombre no se pudo cambiar en ${fallas} sitio(s)` : `⚠️ Advertencia enviada: ya aparece como «${tmp}»`, !!fallas);
     if ($("s-nombres").classList.contains("on")) pintarNombres(); else { $("q").value = tmp; buscar(); }
   } catch (e) { toast("No se pudo: " + e.message, true); }
 }
