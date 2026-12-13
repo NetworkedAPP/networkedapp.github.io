@@ -458,6 +458,8 @@ $("nom-tabla").addEventListener("click", e => {
   const b = e.target.closest("[data-nombien]"), d = e.target.closest("[data-nomdes]"), f = e.target.closest("[data-nomficha]");
   if (b) { const r = nomRevisados(); r[b.dataset.nombien] = String((perfiles[b.dataset.nombien] || {}).n || ""); nomGuardar(r); pintarNombres(); }
   if (d) { const r = nomRevisados(); delete r[d.dataset.nomdes]; nomGuardar(r); pintarNombres(); }
+  const an = e.target.closest("[data-advnombre]"); if (an) return pedirNombre(an.dataset.advnombre, an.dataset.n);
+  const sa = e.target.closest("[data-sinadv]"); if (sa) return quitarAdvertencia(sa.dataset.sinadv, sa.dataset.n);
   if (f) { $("q").value = f.dataset.nomficha; ver("jugadores", [...document.querySelectorAll("nav a")].find(a => a.textContent.includes("Jugadores"))); buscar(); }
 });
 
