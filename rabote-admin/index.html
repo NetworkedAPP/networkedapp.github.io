@@ -119,7 +119,7 @@ textarea{resize:vertical}
 <div class="f"><label>Orden</label><select id="nom-orden"><option value="nuevo">Los que jugaron más reciente</option><option value="az">Nombre (A a Z)</option><option value="nivel">Nivel (mayor primero)</option></select></div>
 <button class="btn s" id="nom-recargar">Actualizar</button></div>
 <div class="muted" style="margin-top:8px">«Para revisar» es solo una ayuda: el panel marca groserías comunes, nombres que se hacen pasar por el equipo, enlaces y teléfonos. La decisión es tuya. Lo que marcas como «Bien» se recuerda en este navegador; si el jugador cambia de nombre, vuelve a salir sin revisar.</div></div>
-<div class="card"><div class="row" style="align-items:center;margin-bottom:8px"><h3 id="nom-titulo" style="margin:0;flex:1">Jugadores</h3><button class="btn s mini" id="nom-pagina-bien">✔ Marcar esta página como «Bien»</button></div>
+<div class="card"><div class="row" style="align-items:center;margin-bottom:8px"><h3 id="nom-titulo" style="margin:0;flex:1">Jugadores</h3><button class="btn mini" id="nom-todos" style="display:none">🔁 Poner el temporal a todos</button><button class="btn s mini" id="nom-pagina-bien">✔ Marcar esta página como «Bien»</button></div>
 <table id="nom-tabla"><tr><td class="muted">Cargando…</td></tr></table>
 <div class="row" style="justify-content:center;align-items:center;margin-top:12px"><button class="btn s mini" id="nom-ant">‹ Anterior</button><span class="muted" id="nom-pag" style="font-weight:700"></span><button class="btn s mini" id="nom-sig">Siguiente ›</button></div></div>
 </section>
@@ -438,6 +438,7 @@ function pintarNombres() {
   $("nom-pag").textContent = `Página ${nomPagina + 1} de ${pags}`;
   $("nom-ant").disabled = nomPagina <= 0; $("nom-sig").disabled = nomPagina >= pags - 1;
   $("nom-pagina-bien").style.display = trozo.some(x => !x.bien && !x.adv) ? "" : "none";
+  $("nom-todos").style.display = ver === "adv" && l.length ? "" : "none";
   $("nom-tabla").innerHTML = trozo.length ? "<tr><th>#</th><th>Nombre</th><th>Nivel</th><th>Celular</th><th>Última vez</th><th>Estado</th><th></th></tr>" + trozo.map((x, i) => {
     const vio = x.p.u ? new Date(x.p.u).toLocaleDateString("es-CO", {day: "numeric", month: "short", year: "numeric"}) : "—";
     const estado = bloqueados[x.uid] ? '<span class="tag no">⛔ Bloqueado</span>' : x.adv ? `<span class="tag no">⚠️ Advertido (era «${esc((advertencias[x.uid] || {}).n || "")}»)</span>` : x.bien ? '<span class="tag pr">✔ Bien</span>' : x.motivo ? `<span class="tag no">👀 ${esc(x.motivo)}</span>` : '<span class="muted">Sin revisar</span>';
@@ -448,6 +449,7 @@ function pintarNombres() {
 $("nom-q").oninput = () => { nomPagina = 0; pintarNombres(); };
 $("nom-ver").onchange = $("nom-orden").onchange = () => { nomPagina = 0; pintarNombres(); };
 $("nom-recargar").onclick = () => cargarNombres(true);
+$("nom-todos").onclick = reaplicarTodos;
 $("nom-ant").onclick = () => { nomPagina--; pintarNombres(); scrollTo(0, 0); };
 $("nom-sig").onclick = () => { nomPagina++; pintarNombres(); scrollTo(0, 0); };
 $("nom-pagina-bien").onclick = () => {
@@ -678,15 +680,36 @@ async function renombrarTabla(ruta, nombre) {
   await borrar(ruta);
   try { await escribir(ruta, nuevo); } catch (e) { await escribir(ruta, Object.assign({}, v, {v: nuevo.v})).catch(() => {}); throw e; }
 }
+// El perfil: las reglas piden la versión ("v" de 25 o más). Los perfiles de quienes no han actualizado
+// no la traen y por eso el cambio de nombre se rechazaba: se escribe el perfil completo con esa marca.
+async function renombrarPerfil(uid, nombre) {
+  const v = await leer(`perfiles/${uid}`).catch(() => null);
+  if (!v || typeof v !== "object" || v.n === nombre) return;
+  const nuevo = Object.assign({}, v, {n: nombre}); if (!(Number(nuevo.v) >= 25)) nuevo.v = 25;
+  await escribir(`perfiles/${uid}`, nuevo);
+}
 // Pone el nombre temporal en todas partes donde se ve al jugador. Devuelve en cuántos sitios falló.
 async function aplicarNombre(uid, tmp) {
-  const tareas = [renombrar(`perfiles/${uid}`, tmp), renombrarTabla(`torneos/${semana()}/${uid}`, tmp), renombrarTabla(`retos/${diaId()}/${uid}`, tmp)];
+  const tareas = [renombrarPerfil(uid, tmp), renombrarTabla(`torneos/${semana()}/${uid}`, tmp), renombrarTabla(`retos/${diaId()}/${uid}`, tmp)];
   for (const j of CLAVES_ELO) tareas.push(renombrar(`elo/${j}/${uid}`, tmp), renombrar(`cola/${j}/${uid}`, tmp));
   for (const j of ["rana", "bolirana", "tejo"]) tareas.push(renombrar(`duelos/${j}/${uid}`, tmp));
   const loc = await leer("locales").catch(() => null);                 // los torneos de local que no han terminado
   if (loc && typeof loc === "object") for (const [c, t] of Object.entries(loc)) if (t && Number(t.fin) > Date.now() - 86400000) tareas.push(renombrarTabla(`locales_tabla/${c}/${t.ini}/${uid}`, tmp));
   const r = await Promise.allSettled(tareas);
   return r.filter(x => x.status === "rejected").length;
+}
+async function reaplicarTodos() {
+  const ids = Object.keys(advertencias || {}); if (!ids.length) return;
+  if (!confirm(`¿Poner otra vez el nombre temporal a los ${ids.length} jugadores con advertencia?`)) return;
+  $("nom-todos").disabled = true; let fallas = 0, hechos = 0;
+  for (const uid of ids) {
+    const tmp = (advertencias[uid] || {}).tmp || "Sin nombre";
+    try { fallas += await aplicarNombre(uid, tmp); if (perfiles && perfiles[uid]) perfiles[uid].n = tmp; hechos++; } catch (e) { fallas++; }
+    $("nom-todos").textContent = `Poniendo… ${hechos} de ${ids.length}`;
+  }
+  $("nom-todos").disabled = false; $("nom-todos").textContent = "🔁 Poner el temporal a todos";
+  toast(fallas ? `Listo, pero hubo ${fallas} sitio(s) donde no se pudo` : `Listo: ${hechos} jugadores con su nombre temporal`, !!fallas);
+  perfiles = await leer("perfiles").catch(() => perfiles) || perfiles; pintarNombres();
 }
 async function reaplicarNombre(uid) {
   const adv = advertencias[uid]; if (!adv) return;
