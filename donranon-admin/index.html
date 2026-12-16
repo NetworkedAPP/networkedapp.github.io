@@ -344,6 +344,8 @@ function pintarControl(){
   const m = D.config.mantenimiento || {}, v = D.config.version_min || {}, mo = D.config.modos || {};
   const mAct = h('input',{type:'checkbox', checked:!!m.activo}), mMsj = h('textarea',{maxLength:200, value:m.mensaje||'', placeholder:'Estamos mejorando el juego. Vuelva en un ratico, mijo.'});
   const vA = h('input',{type:'number', min:0, value:v.android||0}), vI = h('input',{type:'number', min:0, value:v.ios||0});
+  const an = D.config.anuncios || {};
+  const aAct = h('input',{type:'checkbox', checked:an.activo !== 0 && an.activo !== false}), aGra = h('input',{type:'number', min:0, value:an.gracia ?? 10}), aCad = h('input',{type:'number', min:1, value:an.cada ?? 6}), aMin = h('input',{type:'number', min:0, value:an.minutos ?? 6});
   const sR = h('input',{type:'checkbox', checked:mo.ranking !== false}), sC = h('input',{type:'checkbox', checked:mo.compras !== false});
   return h('div',{}, h('h2',{},'Control del juego'),
     h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Mantenimiento'), h('p',{cls:'nota'},'Mientras esté prendido nadie puede jugar y ven el mensaje. Quien está en una partida la termina primero.'),
@@ -354,6 +356,9 @@ function pintarControl(){
       campo('Android', vA), campo('iPhone', vI),
       h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>confirm('¿Exigir versión ' + vA.value + ' en Android y ' + vI.value + ' en iPhone? Los que tengan una menor no podrán jugar.') &&
         hacer('Guardar versión mínima', () => db.ref('config/version_min').set({android:Number(vA.value)||0, ios:Number(vI.value)||0}))},'Guardar versión mínima'))),
+    h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Anuncios entre partidas'), h('p',{cls:'nota'},'Anuncio de pantalla completa al tocar JUGAR. Nunca sale en medio del vuelo ni en torneos, ni a quien compró "Quitar anuncios". Deben cumplirse las tres condiciones a la vez. Los anuncios con premio (seguir, duplicar) no dependen de esto.'),
+      casilla('Mostrar anuncios entre partidas', aAct), campo('Partidas sin anuncios para un jugador nuevo', aGra), campo('Partidas seguidas entre un anuncio y otro', aCad), campo('Minutos mínimos desde que abrió el juego y desde el último anuncio', aMin),
+      h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>hacer('Guardar anuncios', () => db.ref('config/anuncios').set({activo:aAct.checked ? 1 : 0, gracia:Math.max(0, Number(aGra.value)||0), cada:Math.max(1, Number(aCad.value)||1), minutos:Math.max(0, Number(aMin.value)||0)}))},'Guardar anuncios'))),
     h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Interruptores'), h('p',{cls:'nota'},'Prender o apagar partes del juego para todos, sin publicar versión nueva.'),
       casilla('Tabla mundial', sR), casilla('Compra de tapas', sC),
       h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>hacer('Guardar interruptores', () => db.ref('config/modos').set({ranking:sR.checked, compras:sC.checked}))},'Guardar interruptores'))));
