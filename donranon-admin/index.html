@@ -346,6 +346,7 @@ function pintarControl(){
   const vA = h('input',{type:'number', min:0, value:v.android||0}), vI = h('input',{type:'number', min:0, value:v.ios||0});
   const an = D.config.anuncios || {};
   const aAct = h('input',{type:'checkbox', checked:an.activo !== 0 && an.activo !== false}), aGra = h('input',{type:'number', min:0, value:an.gracia ?? 10}), aCad = h('input',{type:'number', min:1, value:an.cada ?? 6}), aMin = h('input',{type:'number', min:0, value:an.minutos ?? 6});
+  const cAct = h('input',{type:'checkbox', checked:an.cofre_activo !== 0 && an.cofre_activo !== false}), cCad = h('input',{type:'number', min:1, value:an.cofre_cada ?? 4}), cMin = h('input',{type:'number', min:0, value:an.cofre_minutos ?? 3}), cMon = h('input',{type:'number', min:10, max:1000, value:an.cofre_monedas ?? 100});
   const sR = h('input',{type:'checkbox', checked:mo.ranking !== false}), sC = h('input',{type:'checkbox', checked:mo.compras !== false});
   return h('div',{}, h('h2',{},'Control del juego'),
     h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Mantenimiento'), h('p',{cls:'nota'},'Mientras esté prendido nadie puede jugar y ven el mensaje. Quien está en una partida la termina primero.'),
@@ -358,7 +359,10 @@ function pintarControl(){
         hacer('Guardar versión mínima', () => db.ref('config/version_min').set({android:Number(vA.value)||0, ios:Number(vI.value)||0}))},'Guardar versión mínima'))),
     h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Anuncios entre partidas'), h('p',{cls:'nota'},'Anuncio de pantalla completa al tocar JUGAR. Nunca sale en medio del vuelo ni en torneos, ni a quien compró "Quitar anuncios". Deben cumplirse las tres condiciones a la vez. Los anuncios con premio (seguir, duplicar) no dependen de esto.'),
       casilla('Mostrar anuncios entre partidas', aAct), campo('Partidas sin anuncios para un jugador nuevo', aGra), campo('Partidas seguidas entre un anuncio y otro', aCad), campo('Minutos mínimos desde que abrió el juego y desde el último anuncio', aMin),
-      h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>hacer('Guardar anuncios', () => db.ref('config/anuncios').set({activo:aAct.checked ? 1 : 0, gracia:Math.max(0, Number(aGra.value)||0), cada:Math.max(1, Number(aCad.value)||1), minutos:Math.max(0, Number(aMin.value)||0)}))},'Guardar anuncios'))),
+      h('h3',{},'Cofre de regreso'), h('p',{cls:'nota'},'Al volver al menú después de una partida se ofrece un anuncio con premio en monedas. El jugador tiene 5 segundos para decir "No, gracias". Respeta las partidas sin anuncios del jugador nuevo y nunca sale tras un torneo.'),
+      casilla('Ofrecer el cofre', cAct), campo('Partidas entre un cofre y otro', cCad), campo('Minutos mínimos desde el último anuncio', cMin), campo('Monedas del cofre (10 a 1.000)', cMon),
+      h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>hacer('Guardar anuncios', () => db.ref('config/anuncios').set({activo:aAct.checked ? 1 : 0, gracia:Math.max(0, Number(aGra.value)||0), cada:Math.max(1, Number(aCad.value)||1), minutos:Math.max(0, Number(aMin.value)||0),
+        cofre_activo:cAct.checked ? 1 : 0, cofre_cada:Math.max(1, Number(cCad.value)||1), cofre_minutos:Math.max(0, Number(cMin.value)||0), cofre_monedas:Math.min(1000, Math.max(10, Number(cMon.value)||100))}))},'Guardar anuncios'))),
     h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Interruptores'), h('p',{cls:'nota'},'Prender o apagar partes del juego para todos, sin publicar versión nueva.'),
       casilla('Tabla mundial', sR), casilla('Compra de tapitas', sC),
       h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>hacer('Guardar interruptores', () => db.ref('config/modos').set({ranking:sR.checked, compras:sC.checked}))},'Guardar interruptores'))));
