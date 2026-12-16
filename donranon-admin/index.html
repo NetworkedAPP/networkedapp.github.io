@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Don Ranón · Administración</title>
+<style>
+:root{--fondo:#160a3a;--panel:#27125e;--ficha:#341a78;--oro:#ffc93c;--crema:#fff8e3;--verde:#2fbf5b;--rojo:#e0364f;--azul:#2f6bff;--gris:#b9aee0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--fondo);color:var(--crema)}
+button,input,select,textarea{font:inherit}
+.entrada{min-height:100vh;display:grid;place-items:center;padding:20px;text-align:center}
+.caja{background:var(--panel);border:2px solid var(--oro);border-radius:18px;padding:22px;max-width:520px}
+h1{color:var(--oro);margin:0 0 8px;font-size:26px} h2{color:var(--oro);margin:0 0 14px;font-size:22px} h3{margin:18px 0 8px;font-size:16px;color:var(--oro)}
+.b{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:var(--ficha);color:var(--crema)}
+.b:hover{filter:brightness(1.15)} .b.oro{background:var(--oro);color:#1c0c45} .b.verde{background:var(--verde);color:#fff}
+.b.rojo{background:var(--rojo);color:#fff} .b.azul{background:var(--azul);color:#fff} .b.chico{padding:5px 9px;font-size:13px}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+nav{background:var(--panel);padding:16px 10px;border-right:2px solid #3b2390}
+nav .marca{font-weight:800;color:var(--oro);padding:4px 10px 14px;font-size:18px}
+nav button{display:block;width:100%;text-align:left;margin-bottom:6px;background:transparent}
+nav button.activo{background:var(--oro);color:#1c0c45}
+nav .quien{font-size:12px;color:var(--gris);padding:14px 10px 6px;word-break:break-all}
+main{padding:22px;max-width:1100px}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cifra{background:var(--panel);border-radius:14px;padding:14px} .cifra b{display:block;font-size:30px;color:var(--oro)} .cifra span{font-size:13px;color:var(--gris)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #3b2390;font-size:14px;vertical-align:middle}
+th{color:var(--gris);font-size:12px;text-transform:uppercase}
+td.acc{white-space:nowrap} td.acc button{margin:2px}
+.chapa{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin-right:4px}
+.c-sos{background:#7a4a00;color:#ffd98a} .c-adv{background:#5b1a6e;color:#f0b6ff} .c-blo{background:var(--rojo);color:#fff} .c-ok{background:#145c2c;color:#a9f5bf} .c-pen{background:#3b2390;color:var(--gris)}
+.barra{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+input[type=text],input[type=number],input[type=search],select,textarea{background:#1c0c45;color:var(--crema);border:2px solid #4a2f9c;border-radius:10px;padding:8px 10px;width:100%}
+.barra input,.barra select{width:auto} textarea{min-height:80px}
+.forma{background:var(--panel);border-radius:14px;padding:16px;margin-bottom:16px;max-width:620px}
+.forma label{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px} .forma .fila{display:flex;gap:10px;align-items:center;margin-top:10px}
+.forma .fila label{margin:0} .forma input[type=checkbox]{width:20px;height:20px}
+.aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--oro);color:#1c0c45;font-weight:700;padding:10px 18px;border-radius:12px;display:none;z-index:9}
+.aviso.mal{background:var(--rojo);color:#fff}
+.nota{color:var(--gris);font-size:13px} code{background:#1c0c45;padding:2px 6px;border-radius:6px;word-break:break-all}
+.nivel{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0} .nivel i{display:block;height:12px;background:var(--oro);border-radius:6px}
+@media(max-width:760px){.app{grid-template-columns:1fr} nav{display:flex;flex-wrap:wrap;gap:6px;border-right:0} nav button{width:auto;margin:0} nav .marca,nav .quien{width:100%;padding:2px 6px}}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<div class="aviso" id="aviso"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// Panel de administración de Don Ranón al rescate. Una sola página: no instala nada.
+// El permiso NO está aquí sino en las reglas de Firebase (carpeta "admins"): aunque alguien
+// copie esta página, sin la cuenta administradora no puede leer ni cambiar nada.
+// Estos datos son los públicos del proyecto (los mismos que lleva el juego), no contraseñas.
+const CONFIG = {
+  apiKey: "AIzaSyANcPseB9fqTHm3AWofwvy_h2oVr6mZXRE",
+  authDomain: "don-ranon-rescata.firebaseapp.com",
+  databaseURL: "https://don-ranon-rescata-default-rtdb.firebaseio.com",
+  projectId: "don-ranon-rescata"
+};
+firebase.initializeApp(CONFIG);
+const auth = firebase.auth(), db = firebase.database();
+const raiz = document.getElementById('raiz');
+let D = {ranking:{}, bloqueados:{}, advertencias:{}, revisados:{}, config:{}, locales:{}, locales_tabla:{}, locales_jug:{}, locales_mas:{}, locales_priv:{}, regalos:{}, regalos_reg:{}, codigos:{}, codigos_cuenta:{}};
+let desfase = 0; db.ref('.info/serverTimeOffset').on('value', s => desfase = s.val() || 0);
+const ahora = () => Date.now() + desfase;
+let seccion = 'resumen', filtro = 'pendientes', busca = '', pagina = 0;
+
+// ---- utilidades ----
+// Crea elementos SIN innerHTML: los apodos los escriben los jugadores y no se confía en ellos.
+function h(tag, props, ...hijos){
+  const e = document.createElement(tag);
+  for (const k in (props||{})) { if (k === 'cls') e.className = props[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), props[k]); else if (k in e) e[k] = props[k]; else e.setAttribute(k, props[k]); }
+  for (const x of hijos.flat(Infinity)) if (x !== null && x !== undefined && x !== false) e.append(x.nodeType ? x : document.createTextNode(String(x)));
+  return e;
+}
+function avisar(texto, mal){ const a = document.getElementById('aviso'); a.textContent = texto; a.className = 'aviso' + (mal ? ' mal' : ''); a.style.display = 'block'; clearTimeout(avisar.t); avisar.t = setTimeout(()=>a.style.display='none', 3200); }
+async function hacer(texto, fn){ try { await fn(); avisar(texto + ': listo'); await cargar(); } catch(e){ avisar(texto + ': falló (' + (e.code || e.message) + ')', true); } }
+
+// Nombres sospechosos: groserías, nombres del equipo o la marca, enlaces, teléfonos, letras repetidas.
+const VETADAS = ['puta','puto','mierd','verga','maric','gonorr','hijuep','malpar','pendej','culo','culi','pene','vagin','sexo','porn','nazi','hitler','fuck','shit','bitch','nigg'];
+const MARCA = ['rabote','networked','donranon','ranon','johnhansen','admin','moderador','oficial','soporte'];
+function sospecha(apodo){
+  const p = String(apodo).toLowerCase().replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/[@]/g,'a').replace(/\$/g,'s').replace(/[\s._\-*]/g,'');
+  if (VETADAS.some(v => p.includes(v)) || p === 'hp') return 'grosería';
+  if (MARCA.some(v => p.includes(v))) return 'nombre de la marca';
+  if (/https?|www|\.com|\.co\b|\.net/.test(String(apodo).toLowerCase())) return 'enlace';
+  if (/\d{7,}/.test(String(apodo).replace(/\D+/g, m => m.length < 2 ? '' : m))) return 'teléfono';
+  if (/(.)\1{3,}/.test(p)) return 'letras repetidas';
+  return '';
+}
+
+// ---- entrada ----
+auth.onAuthStateChanged(async u => {
+  if (!u) return pintarEntrada();
+  let admin = false;
+  try { admin = (await db.ref('admins/' + u.uid).get()).val() === true; } catch(e) {}
+  if (!admin) return pintarNoAdmin(u);
+  await cargar();
+});
+function pintarEntrada(){
+  raiz.replaceChildren(h('div',{cls:'entrada'}, h('div',{cls:'caja'},
+    h('h1',{},'Don Ranón al rescate'), h('p',{},'Panel de administración'),
+    h('button',{cls:'b oro', onclick:()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>avisar('No se pudo entrar: ' + (e.code||e.message), true))},'Iniciar sesión con Google'))));
+}
+function pintarNoAdmin(u){
+  raiz.replaceChildren(h('div',{cls:'entrada'}, h('div',{cls:'caja'},
+    h('h1',{},'Esta cuenta no es administradora'), h('p',{}, u.email || ''),
+    h('p',{cls:'nota'},'Identificador de la cuenta:'), h('p',{}, h('code',{}, u.uid)),
+    h('p',{cls:'nota'},'Para volverla administradora, en Firebase › Realtime Database › Datos cree: admins › (ese identificador) = true'),
+    h('button',{cls:'b', onclick:()=>auth.signOut()},'Salir'))));
+}
+
+// ---- datos ----
+async function cargar(){
+  const nombres = ['ranking','bloqueados','advertencias','revisados','config','locales','locales_tabla','locales_jug','locales_mas','locales_priv','regalos','regalos_reg','codigos','codigos_cuenta'];
+  const r = await Promise.all(nombres.map(n => db.ref(n).get().then(s => s.val() || {}).catch(() => ({}))));
+  nombres.forEach((n,i) => D[n] = r[i]);
+  pintar();
+}
+// Todos los jugadores conocidos: los de la tabla más los bloqueados o con advertencia (que ya no salen en ella).
+function jugadores(){
+  const m = {};
+  for (const id in D.ranking) m[id] = Object.assign({id, enTabla:true}, D.ranking[id]);
+  for (const id in D.advertencias) m[id] = Object.assign(m[id] || {id, apodo:D.advertencias[id].apodo || '?', m:0}, {adv:D.advertencias[id].apodo || ''});
+  for (const id in D.bloqueados) m[id] = Object.assign(m[id] || {id, apodo:(D.bloqueados[id] && D.bloqueados[id].apodo) || '?', m:0}, {blo:true});
+  return Object.values(m).map(j => { j.apodo = String(j.apodo || '?'); j.sos = sospecha(j.apodo); j.ok = D.revisados[j.id] === j.apodo; return j; })
+    .sort((a,b) => (b.m||0) - (a.m||0));
+}
+
+// ---- pintar ----
+const SECCIONES = [['resumen','Resumen'],['nombres','Jugadores y nombres'],['torneos','Torneos locales'],['crear','Crear torneo'],['regalos','Regalos'],['codigos','Códigos de regalo'],['avisos','Avisos'],['control','Control del juego']];
+function pintar(){
+  const cuerpo = {resumen:pintarResumen, nombres:pintarNombres, torneos:pintarTorneos, crear:pintarCrear, regalos:pintarRegalos, codigos:pintarCodigos, avisos:pintarAvisos, control:pintarControl}[seccion]();
+  raiz.replaceChildren(h('div',{cls:'app'},
+    h('nav',{}, h('div',{cls:'marca'},'Don Ranón · Admin'),
+      SECCIONES.map(([id,t]) => h('button',{cls:'b' + (id===seccion?' activo':''), onclick:()=>{seccion=id; pagina=0; pintar();}}, t)),
+      h('div',{cls:'quien'}, auth.currentUser.email || ''),
+      h('button',{cls:'b', onclick:cargar},'Actualizar datos'), h('button',{cls:'b', onclick:()=>auth.signOut()},'Salir')),
+    h('main',{}, cuerpo)));
+}
+function cifra(n, t){ return h('div',{cls:'cifra'}, h('b',{}, n), h('span',{}, t)); }
+function pintarResumen(){
+  const js = jugadores(), enTabla = js.filter(j => j.enTabla);
+  const niveles = {}; enTabla.forEach(j => { const g = Math.floor((j.nivel||0)/5)*5; niveles[g] = (niveles[g]||0)+1; });
+  const tope = Math.max(1, ...Object.values(niveles));
+  const m = D.config.mantenimiento || {};
+  return h('div',{}, h('h2',{},'Resumen'),
+    h('div',{cls:'cifras'}, cifra(enTabla.length,'jugadores en la tabla'), cifra(js.filter(j=>!j.ok&&!j.blo).length,'nombres sin revisar'),
+      cifra(js.filter(j=>j.sos&&!j.ok).length,'sospechosos'), cifra(js.filter(j=>j.adv).length,'con advertencia'), cifra(js.filter(j=>j.blo).length,'bloqueados'),
+      cifra(m.activo ? 'SÍ' : 'no','en mantenimiento')),
+    h('h3',{},'Los 10 mejores'),
+    h('table',{}, h('tr',{}, h('th',{},'#'), h('th',{},'Apodo'), h('th',{},'Metros'), h('th',{},'Llegó hasta'), h('th',{},'Pase')),
+      enTabla.slice(0,10).map((j,i) => h('tr',{}, h('td',{}, i+1), h('td',{}, j.apodo), h('td',{}, (j.m||0) + ' m'), h('td',{}, j.lugar||''), h('td',{}, 'Nivel ' + (j.nivel||0))))),
+    h('h3',{},'Jugadores por nivel del pase'),
+    h('div',{cls:'forma'}, Object.keys(niveles).length ? Object.keys(niveles).sort((a,b)=>a-b).map(g =>
+      h('div',{cls:'nivel'}, h('span',{style:'width:70px'}, g + '–' + (Number(g)+4)), h('i',{style:'width:' + Math.round(niveles[g]/tope*260) + 'px'}), niveles[g])) : h('span',{cls:'nota'},'Todavía no hay jugadores.')));
+}
+function pintarNombres(){
+  let js = jugadores();
+  const total = js.length;
+  const q = busca.trim().toLowerCase();
+  if (q) js = js.filter(j => j.apodo.toLowerCase().includes(q));
+  const filtros = {pendientes:j=>!j.ok&&!j.blo&&!j.adv, sospechosos:j=>j.sos&&!j.ok, advertencia:j=>j.adv, bloqueados:j=>j.blo, revisados:j=>j.ok, todos:()=>true};
+  js = js.filter(filtros[filtro]);
+  const POR = 50, paginas = Math.max(1, Math.ceil(js.length/POR)); pagina = Math.min(pagina, paginas-1);
+  const vista = js.slice(pagina*POR, pagina*POR+POR);
+  const A = {
+    bien: j => hacer('Marcar bien', () => db.ref('revisados/' + j.id).set(j.apodo)),
+    cambio: j => confirm('¿Pedirle a "' + j.apodo + '" que cambie el apodo? Sale de la tabla hasta que lo cambie.') && hacer('Pedir cambio', async () => {
+      await db.ref('advertencias/' + j.id).set({apodo:j.apodo, t:firebase.database.ServerValue.TIMESTAMP}); await db.ref('ranking/' + j.id).remove(); }),
+    quitarAdv: j => hacer('Quitar advertencia', () => db.ref('advertencias/' + j.id).remove()),
+    bloquear: j => confirm('¿Bloquear a "' + j.apodo + '"? Sale de la tabla y no puede volver a subir récords.') && hacer('Bloquear', async () => {
+      await db.ref('bloqueados/' + j.id).set({apodo:j.apodo, t:firebase.database.ServerValue.TIMESTAMP}); await db.ref('ranking/' + j.id).remove(); }),
+    desbloquear: j => hacer('Desbloquear', () => db.ref('bloqueados/' + j.id).remove()),
+    quitar: j => confirm('¿Quitar el récord de "' + j.apodo + '" (' + (j.m||0) + ' m) de la tabla? Podrá volver a subir uno nuevo.') && hacer('Quitar de la tabla', () => db.ref('ranking/' + j.id).remove()),
+  };
+  const btn = (t, cls, fn, j) => h('button',{cls:'b chico ' + cls, onclick:()=>fn(j)}, t);
+  return h('div',{}, h('h2',{},'Jugadores y nombres'),
+    h('p',{cls:'nota'}, total + ' jugadores conocidos. El panel marca solo los sospechosos; usted decide.'),
+    h('div',{cls:'barra'},
+      h('input',{type:'search', placeholder:'Buscar apodo…', value:busca, onchange:e=>{busca=e.target.value; pagina=0; pintar();}}),
+      h('select',{onchange:e=>{filtro=e.target.value; pagina=0; pintar();}}, Object.keys(filtros).map(f => h('option',{value:f, selected:f===filtro}, f[0].toUpperCase()+f.slice(1)))),
+      h('button',{cls:'b verde', onclick:()=>{ const p = vista.filter(j=>!j.ok&&!j.blo&&!j.adv); if (p.length && confirm('¿Marcar como Bien los ' + p.length + ' de esta página?')) hacer('Marcar la página', () => db.ref('revisados').update(Object.fromEntries(p.map(j=>[j.id, j.apodo])))); }},'Marcar esta página como Bien')),
+    h('table',{}, h('tr',{}, h('th',{},'Apodo'), h('th',{},'Estado'), h('th',{},'Metros'), h('th',{},'Pase'), h('th',{},'Acciones')),
+      vista.length ? vista.map(j => h('tr',{},
+        h('td',{}, h('b',{}, j.apodo)),
+        h('td',{}, j.blo && h('span',{cls:'chapa c-blo'},'Bloqueado'), j.adv && h('span',{cls:'chapa c-adv'},'Advertencia'), j.sos && !j.ok && h('span',{cls:'chapa c-sos'},'Sospechoso: ' + j.sos),
+          j.ok && h('span',{cls:'chapa c-ok'},'Bien'), !j.ok && !j.blo && !j.adv && !j.sos && h('span',{cls:'chapa c-pen'},'Sin revisar')),
+        h('td',{}, j.enTabla ? (j.m||0) + ' m' : '—'), h('td',{}, j.enTabla ? 'Nivel ' + (j.nivel||0) : '—'),
+        h('td',{cls:'acc'}, !j.ok && !j.blo && !j.adv && btn('Bien','verde',A.bien,j), !j.adv && !j.blo && btn('Pedir cambio','azul',A.cambio,j), j.adv && btn('Quitar advertencia','',A.quitarAdv,j),
+          j.enTabla && btn('Quitar de la tabla','',A.quitar,j), j.blo ? btn('Desbloquear','',A.desbloquear,j) : btn('Bloquear','rojo',A.bloquear,j)))) : h('tr',{}, h('td',{colSpan:5, cls:'nota'},'Nadie en este filtro.'))),
+    h('div',{cls:'barra', style:'margin-top:10px'}, h('button',{cls:'b', disabled:pagina<=0, onclick:()=>{pagina--; pintar();}},'Anterior'), h('span',{cls:'nota'},'Página ' + (pagina+1) + ' de ' + paginas), h('button',{cls:'b', disabled:pagina>=paginas-1, onclick:()=>{pagina++; pintar();}},'Siguiente')));
+}
+// ---- torneos locales ----
+function falta(ms){ const s = Math.max(0, Math.floor(ms/1000)); return s >= 3600 ? Math.floor(s/3600) + ' h ' + String(Math.floor(s%3600/60)).padStart(2,'0') + ' min' : Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function reloj(t){ t = Number(t)||0; return Math.floor(t/60) + ':' + (t%60).toFixed(1).padStart(4,'0'); }
+function estadoTorneo(t){ const y = ahora(); return y < t.inicio ? 'Empieza en ' + falta(t.inicio - y) : (y <= t.fin ? 'EN JUEGO · faltan ' + falta(t.fin - y) : 'Terminado'); }
+function enlaceTV(id, codigo){ return new URL('../donranon-tv/?t=' + encodeURIComponent(id) + '&c=' + encodeURIComponent(codigo), location.href).href; }
+function pintarTorneos(){
+  const ids = Object.keys(D.locales).sort((a,b) => (D.locales[b].inicio||0) - (D.locales[a].inicio||0));
+  return h('div',{}, h('h2',{},'Torneos locales'),
+    h('p',{cls:'nota'},'Todos ven la lista y las tablas; para jugar hay que tener el código. Los terminados hace más de un día ya no salen en el juego.'),
+    ids.length ? ids.map(id => {
+      const t = D.locales[id], codigo = (D.locales_priv[id]||{}).codigo || '', tabla = D.locales_tabla[id] || {}, jug = D.locales_jug[id] || {}, mas = D.locales_mas[id] || {};
+      const filas = Object.keys(tabla).map(u => Object.assign({u}, tabla[u])).sort((a,b) => b.m - a.m || a.t - b.t);
+      const tv = h('input',{type:'text', readOnly:true, value:enlaceTV(id, codigo)});
+      const borrar = () => confirm('¿BORRAR el torneo "' + t.nombre + '" con su tabla e inscritos? No se puede deshacer.') && hacer('Borrar torneo', async () => {
+        const c = {}; ['locales','locales_priv','locales_tabla','locales_jug','locales_mas','locales_reg'].forEach(n => c[n + '/' + id] = null);
+        if (codigo && (await db.ref('locales_codigo/' + codigo).get()).val() === id) c['locales_codigo/' + codigo] = null;
+        await db.ref().update(c); });
+      return h('div',{cls:'forma', style:'max-width:none'},
+        h('h3',{style:'margin-top:0'}, t.nombre, ' ', h('span',{cls:'chapa ' + (ahora() <= t.fin && ahora() >= t.inicio ? 'c-ok' : 'c-pen')}, estadoTorneo(t))),
+        h('p',{cls:'nota'}, 'Código: ', h('code',{}, codigo || '?'), ' · ', t.lugar || '', ' · ', t.tipo === 'vivo' ? 'En vivo' : 'En un negocio', ' · Intentos: ', t.intentos ? t.intentos : 'sin límite', ' · Premio: ', t.premio || '—'),
+        h('p',{cls:'nota'}, 'Inscritos: ' + Object.keys(jug).length + ' · Ya jugaron: ' + filas.length),
+        h('div',{cls:'barra'}, tv, h('button',{cls:'b', onclick:()=>{ tv.select(); navigator.clipboard.writeText(tv.value).then(()=>avisar('Enlace de TV copiado')); }},'Copiar enlace de TV'),
+          h('a',{cls:'b', href:tv.value, target:'_blank', rel:'noopener', style:'text-decoration:none'},'Abrir TV'),
+          ahora() <= t.fin && h('button',{cls:'b azul', onclick:()=>confirm('¿Terminar ya "' + t.nombre + '"?') && hacer('Terminar torneo', () => db.ref('locales/' + id + '/fin').set(firebase.database.ServerValue.TIMESTAMP))},'Terminar ya'),
+          h('button',{cls:'b rojo', onclick:borrar},'Borrar')),
+        h('table',{}, h('tr',{}, h('th',{},'#'), h('th',{},'Apodo'), h('th',{},'Mesa'), h('th',{},'Metros'), h('th',{},'Tiempo'), h('th',{},'')),
+          filas.length ? filas.map((f,i) => h('tr',{}, h('td',{}, i+1), h('td',{}, h('b',{}, String(f.apodo||'?'))), h('td',{}, f.mesa||''), h('td',{}, (f.m||0) + ' m'), h('td',{}, reloj(f.t)),
+            h('td',{cls:'acc'}, h('button',{cls:'b chico rojo', onclick:()=>confirm('¿Quitar a "' + f.apodo + '" de la tabla de este torneo?') && hacer('Quitar de la tabla', () => db.ref('locales_tabla/' + id + '/' + f.u).remove())},'Quitar')))) : h('tr',{}, h('td',{colSpan:6, cls:'nota'},'Nadie ha jugado todavía.'))),
+        h('h3',{},'Inscritos'),
+        h('table',{}, h('tr',{}, h('th',{},'Apodo'), h('th',{},'Mesa'), h('th',{},'Intentos usados'), h('th',{},'Sumados'), h('th',{},'')),
+          Object.keys(jug).length ? Object.keys(jug).map(u => h('tr',{}, h('td',{}, String(jug[u].apodo||'?')), h('td',{}, jug[u].mesa||''), h('td',{}, jug[u].usados||0), h('td',{}, mas[u]||0),
+            h('td',{cls:'acc'}, h('button',{cls:'b chico', onclick:()=>hacer('Sumar un intento', async () => { await db.ref('locales_mas/' + id + '/' + u).set((mas[u]||0) + 1);
+              await db.ref('locales_reg/' + id).push({quien:auth.currentUser.uid, a:u, apodo:String(jug[u].apodo||''), cuantos:1, t:firebase.database.ServerValue.TIMESTAMP}); })},'+1 intento')))) : h('tr',{}, h('td',{colSpan:5, cls:'nota'},'Nadie inscrito todavía.'))));
+    }) : h('p',{cls:'nota'},'No hay torneos. Cree uno en "Crear torneo".'));
+}
+function pintarCrear(){
+  const cod = h('input',{type:'text', maxLength:15, placeholder:'ViernesBAR'}), nom = h('input',{type:'text', maxLength:30}), lug = h('input',{type:'text', maxLength:30, placeholder:'Tienda Don Pacho · Kennedy'}),
+    tipo = h('select',{}, h('option',{value:'negocio'},'En un negocio'), h('option',{value:'vivo'},'En vivo, desde cualquier lugar')),
+    emp = h('select',{}, [[0,'Ya'],[5,'En 5 minutos'],[10,'En 10 minutos'],[15,'En 15 minutos'],[30,'En 30 minutos'],[60,'En 1 hora']].map(([v,t]) => h('option',{value:v}, t))),
+    dur = h('select',{}, [30,60,120,180].map(v => h('option',{value:v, selected:v===60}, v + ' minutos'))),
+    inten = h('select',{}, [[1,'1'],[3,'3'],[5,'5'],[0,'Sin límite']].map(([v,t]) => h('option',{value:v, selected:v===3}, t))),
+    pre = h('input',{type:'text', maxLength:60, placeholder:'Un combo de empanadas (lo entrega el negocio; nunca dinero)'});
+  const vista = h('div',{cls:'forma'});
+  const ver = () => vista.replaceChildren(h('h3',{style:'margin-top:0'},'Cómo lo ve el jugador'), h('p',{}, h('b',{}, nom.value || 'Nombre del torneo')), h('p',{cls:'nota'}, (lug.value || 'Lugar') + ' · ' + (emp.value == 0 ? 'EN JUEGO' : 'Empieza en ' + emp.value + ':00')),
+    h('p',{cls:'nota'}, 'Premio del local: ' + (pre.value || '—')), h('p',{cls:'nota'},'En el juego: 100 monedas por participar · campeón 1000 y la insignia'), h('p',{cls:'nota'}, 'Intentos: ' + (inten.value == 0 ? 'sin límite' : inten.value) + ' · Dura ' + dur.value + ' minutos'));
+  [nom,lug,emp,dur,inten,pre].forEach(e => e.addEventListener('input', ver)); ver();
+  const crear = () => {
+    const codigo = cod.value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,15}$/.test(codigo)) return avisar('El código debe tener de 4 a 15 letras o números, sin espacios', true);
+    if (!nom.value.trim()) return avisar('Póngale nombre al torneo', true);
+    const ocupado = Object.keys(D.locales_priv).find(id => D.locales_priv[id].codigo === codigo && D.locales[id] && D.locales[id].fin > ahora());
+    if (ocupado) return avisar('Ese código ya lo usa un torneo que no ha terminado', true);
+    if (!confirm('¿Crear el torneo "' + nom.value.trim() + '" con el código ' + codigo + '?')) return;
+    hacer('Crear torneo', async () => {
+      const id = db.ref('locales').push().key, inicio = ahora() + Number(emp.value) * 60000, c = {};
+      c['locales/' + id] = {nombre:nom.value.trim(), lugar:lug.value.trim() || (tipo.value === 'vivo' ? 'En vivo' : ''), tipo:tipo.value, inicio, fin:inicio + Number(dur.value) * 60000, intentos:Number(inten.value), premio:pre.value.trim()};
+      c['locales_codigo/' + codigo] = id; c['locales_priv/' + id] = {codigo, creado:firebase.database.ServerValue.TIMESTAMP, por:auth.currentUser.uid};
+      await db.ref().update(c); seccion = 'torneos'; });
+  };
+  return h('div',{}, h('h2',{},'Crear torneo'), h('div',{cls:'forma'},
+    h('p',{cls:'nota'},'Torneo corto para un negocio o un live. Gana el que vuele más lejos en un intento; si empatan, el más rápido. En torneo todos vuelan igual: sin Kira, sin mejoras y sin seguir.'),
+    campo('Código (4 a 15 letras o números; se da solo en el local o en el live)', cod), campo('Nombre del torneo', nom), campo('Barrio o nombre del negocio', lug), campo('Tipo', tipo),
+    campo('Cuándo empieza', emp), campo('Duración', dur), campo('Intentos por persona', inten), campo('Premio del local', pre),
+    h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:crear},'Crear torneo'))), vista);
+}
+// ---- regalos y códigos ----
+// Los mismos artículos que tiene el juego (scripts/datos.gd). Si se agrega uno allá, se agrega aquí.
+const ARTICULOS = [['','Ninguno'],
+  ['pinta:tejero','Pinta Tejero'],['pinta:rojo','Pinta Camiseta roja'],['pinta:urbano','Pinta Urbano'],['pinta:bolirana','Pinta Boliranero'],['pinta:patrio','Pinta Tricolor'],['pinta:boyacense','Pinta Boyacense'],['pinta:ejecutivo','Pinta Ejecutivo'],
+  ['pinta:rapero','Pinta Rapero'],['pinta:kpop','Pinta Idol'],['pinta:rockero','Pinta Rockero (legendaria)'],['pinta:neon','Pinta Neón (legendaria)'],['pinta:gamer','Pinta Gamer'],['pinta:navidad','Pinta Navideño'],['pinta:mago','Pinta Mago (legendaria)'],
+  ['avatar:saluda','Avatar Caballero'],['avatar:gafas','Avatar Chévere'],['avatar:baila','Avatar Bailador'],['avatar:empanada','Avatar Empanada'],['avatar:fiesta','Avatar Parrandero'],['avatar:beso','Avatar Besito'],['avatar:dormido','Avatar Siesta'],
+  ['avatar:timido','Avatar Tímido'],['avatar:bravo','Avatar Bravo'],['avatar:mareado','Avatar Mareado'],['avatar:gamergafas','Avatar Gamer'],['avatar:gamerrey','Avatar Rey Gamer'],
+  ['marco:tricolor','Marco Tricolor'],['marco:oro','Marco de Oro'],['marco:networked','Marco Networked'],['marco:marciano','Marco Marciano'],['marco:campeon','Marco Campeón']];
+const nomArt = id => (ARTICULOS.find(a => a[0] === id) || ['', id])[1];
+function textoPremio(p){ return [p.monedas ? p.monedas + ' monedas' : '', p.tapas ? p.tapas + ' tapas' : '', p.articulo ? nomArt(p.articulo) : ''].filter(Boolean).join(' + ') || '—'; }
+function camposPremio(){
+  const mo = h('input',{type:'number', min:0, max:100000, value:0}), ta = h('input',{type:'number', min:0, max:5000, value:0}),
+    ar = h('select',{}, ARTICULOS.map(([v,t]) => h('option',{value:v}, t))), me = h('input',{type:'text', maxLength:120, placeholder:'Gracias por acompañarnos en el live.'});
+  const leer = () => { const p = {monedas:Math.min(100000, Math.max(0, Math.floor(Number(mo.value)||0))), tapas:Math.min(5000, Math.max(0, Math.floor(Number(ta.value)||0))), articulo:ar.value, mensaje:me.value.trim()};
+    return (p.monedas || p.tapas || p.articulo) ? p : null; };
+  return {els:[campo('Monedas (máx. 100.000)', mo), campo('Tapas (máx. 5.000)', ta), campo('Artículo', ar), campo('Mensaje para el jugador (opcional)', me)], leer};
+}
+function fecha(t){ return t ? new Date(t).toLocaleString('es-CO', {dateStyle:'short', timeStyle:'short'}) : ''; }
+let regaloA = null;
+function pintarRegalos(){
+  const q = busca.trim().toLowerCase(), js = q ? jugadores().filter(j => j.apodo.toLowerCase().includes(q)).slice(0, 12) : [];
+  const pr = camposPremio();
+  const enviar = () => { const p = pr.leer(); if (!regaloA) return avisar('Primero elija al jugador', true); if (!p) return avisar('El regalo está vacío', true);
+    const j = regaloA; if (!confirm('¿Enviar a "' + j.apodo + '": ' + textoPremio(p) + '?')) return;
+    hacer('Enviar regalo', async () => { p.t = firebase.database.ServerValue.TIMESTAMP; await db.ref('regalos/' + j.id).push(p);
+      await db.ref('regalos_reg').push(Object.assign({a:j.id, apodo:j.apodo, por:auth.currentUser.uid}, p)); }); };
+  const pend = []; for (const u in D.regalos) for (const r in D.regalos[u]) pend.push(Object.assign({u, r}, D.regalos[u][r]));
+  const apodoDe = u => (D.ranking[u] || {}).apodo || u.slice(0, 8) + '…';
+  const reg = Object.values(D.regalos_reg).sort((a,b) => (b.t||0) - (a.t||0)).slice(0, 30);
+  return h('div',{}, h('h2',{},'Regalos'),
+    h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Regalo directo a un jugador'),
+      h('p',{cls:'nota'},'El jugador lo ve al abrir el juego y lo recibe con un botón. Solo cosas del juego; nunca dinero.'),
+      campo('Buscar jugador por apodo', h('input',{type:'search', value:busca, placeholder:'Escriba y pulse Enter', onchange:e=>{busca=e.target.value; pintar();}})),
+      js.length ? h('div',{cls:'barra', style:'margin-top:8px'}, js.map(j => h('button',{cls:'b chico' + (regaloA && regaloA.id === j.id ? ' oro' : ''), onclick:()=>{regaloA=j; pintar();}}, j.apodo + ' · ' + (j.m||0) + ' m'))) : (q ? h('p',{cls:'nota'},'Nadie con ese apodo.') : null),
+      h('p',{}, 'Para: ', h('b',{}, regaloA ? regaloA.apodo : '(elija un jugador)')),
+      pr.els, h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:enviar},'Enviar regalo'))),
+    h('h3',{},'Sin recibir todavía'),
+    h('table',{}, h('tr',{}, h('th',{},'Jugador'), h('th',{},'Regalo'), h('th',{},'Enviado'), h('th',{},'')),
+      pend.length ? pend.map(g => h('tr',{}, h('td',{}, apodoDe(g.u)), h('td',{}, textoPremio(g)), h('td',{}, fecha(g.t)),
+        h('td',{cls:'acc'}, h('button',{cls:'b chico rojo', onclick:()=>confirm('¿Retirar este regalo antes de que lo reciba?') && hacer('Retirar regalo', () => db.ref('regalos/' + g.u + '/' + g.r).remove())},'Retirar')))) : h('tr',{}, h('td',{colSpan:4, cls:'nota'},'No hay regalos pendientes.'))),
+    h('h3',{},'Últimos regalos enviados'),
+    h('table',{}, h('tr',{}, h('th',{},'Jugador'), h('th',{},'Regalo'), h('th',{},'Fecha')),
+      reg.length ? reg.map(g => h('tr',{}, h('td',{}, String(g.apodo||'?')), h('td',{}, textoPremio(g)), h('td',{}, fecha(g.t)))) : h('tr',{}, h('td',{colSpan:3, cls:'nota'},'Todavía no ha enviado regalos.'))));
+}
+function pintarCodigos(){
+  const cod = h('input',{type:'text', maxLength:15, placeholder:'LIVE2026'}), max = h('input',{type:'number', min:0, value:100}),
+    dias = h('select',{}, [[1,'1 día'],[3,'3 días'],[7,'7 días'],[30,'30 días'],[0,'No vence']].map(([v,t]) => h('option',{value:v, selected:v===7}, t)));
+  const pr = camposPremio();
+  const crear = () => { const c = cod.value.trim().toUpperCase(), p = pr.leer();
+    if (!/^[A-Z0-9]{4,15}$/.test(c)) return avisar('El código debe tener de 4 a 15 letras o números, sin espacios', true);
+    if (D.codigos[c]) return avisar('Ese código ya existe. Bórrelo primero o use otro', true);
+    if (!p) return avisar('El código no regala nada', true);
+    if (!confirm('¿Crear el código ' + c + ' que regala ' + textoPremio(p) + '?')) return;
+    hacer('Crear código', () => db.ref('codigos/' + c).set(Object.assign(p, {activo:true, max:Math.max(0, Math.floor(Number(max.value)||0)), vence:Number(dias.value) ? ahora() + Number(dias.value) * 86400000 : 0, creado:firebase.database.ServerValue.TIMESTAMP}))); };
+  const ids = Object.keys(D.codigos).sort((a,b) => (D.codigos[b].creado||0) - (D.codigos[a].creado||0));
+  return h('div',{}, h('h2',{},'Códigos de regalo'),
+    h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Crear código'),
+      h('p',{cls:'nota'},'Para dar en un live o en un torneo. Cada jugador lo puede usar una sola vez; el servidor lo comprueba. Se canjea en el juego: Mi perfil › Código de regalo.'),
+      campo('Código (4 a 15 letras o números)', cod), pr.els, campo('Máximo de usos en total (0 = sin límite)', max), campo('Vence en', dias),
+      h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:crear},'Crear código'))),
+    h('table',{}, h('tr',{}, h('th',{},'Código'), h('th',{},'Regala'), h('th',{},'Usos'), h('th',{},'Vence'), h('th',{},'Estado'), h('th',{},'')),
+      ids.length ? ids.map(c => { const k = D.codigos[c], usos = D.codigos_cuenta[c] || 0, vencido = k.vence && ahora() > k.vence, agotado = k.max && usos >= k.max;
+        return h('tr',{}, h('td',{}, h('code',{}, c)), h('td',{}, textoPremio(k)), h('td',{}, usos + (k.max ? ' de ' + k.max : '')), h('td',{}, k.vence ? fecha(k.vence) : 'No vence'),
+          h('td',{}, h('span',{cls:'chapa ' + (k.activo && !vencido && !agotado ? 'c-ok' : 'c-pen')}, !k.activo ? 'Apagado' : (vencido ? 'Vencido' : (agotado ? 'Agotado' : 'Activo')))),
+          h('td',{cls:'acc'}, h('button',{cls:'b chico', onclick:()=>hacer(k.activo ? 'Apagar código' : 'Prender código', () => db.ref('codigos/' + c + '/activo').set(!k.activo))}, k.activo ? 'Apagar' : 'Prender'),
+            h('button',{cls:'b chico rojo', onclick:()=>confirm('¿Borrar el código ' + c + ' y su historial de usos? Si lo vuelve a crear, los mismos jugadores podrán usarlo otra vez.') && hacer('Borrar código', () => db.ref().update({['codigos/' + c]:null, ['codigos_cuenta/' + c]:null, ['codigos_usados/' + c]:null}))},'Borrar'))); })
+        : h('tr',{}, h('td',{colSpan:6, cls:'nota'},'No hay códigos.'))));
+}
+function campo(etq, el){ return [h('label',{}, etq), el]; }
+function casilla(etq, el){ return h('div',{cls:'fila'}, el, h('label',{}, etq)); }
+function pintarAvisos(){
+  const a = D.config.aviso || {};
+  const act = h('input',{type:'checkbox', checked:!!a.activo}), tit = h('input',{type:'text', maxLength:24, value:a.titulo||''}), txt = h('textarea',{maxLength:240, value:a.texto||''}),
+    bot = h('input',{type:'text', maxLength:22, value:a.boton||''}), enl = h('input',{type:'text', placeholder:'https://…', value:a.enlace||''});
+  return h('div',{}, h('h2',{},'Avisos'), h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Aviso al abrir el juego'),
+    h('p',{cls:'nota'},'Lo ve cada jugador una vez al abrir el juego. Sirve para anunciar un live, un evento o una novedad. Humor sano y familiar.'),
+    casilla('Mostrar el aviso', act), campo('Título (máx. 24)', tit), campo('Mensaje (máx. 240)', txt), campo('Texto del botón (opcional)', bot), campo('Enlace del botón (opcional, debe empezar por https://)', enl),
+    h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>{ if (enl.value && !enl.value.startsWith('https://')) return avisar('El enlace debe empezar por https://', true);
+      hacer('Guardar aviso', () => db.ref('config/aviso').set({activo:act.checked, titulo:tit.value.trim(), texto:txt.value.trim(), boton:bot.value.trim(), enlace:enl.value.trim()})); }},'Guardar aviso'))));
+}
+function pintarControl(){
+  const m = D.config.mantenimiento || {}, v = D.config.version_min || {}, mo = D.config.modos || {};
+  const mAct = h('input',{type:'checkbox', checked:!!m.activo}), mMsj = h('textarea',{maxLength:200, value:m.mensaje||'', placeholder:'Estamos mejorando el juego. Vuelva en un ratico, mijo.'});
+  const vA = h('input',{type:'number', min:0, value:v.android||0}), vI = h('input',{type:'number', min:0, value:v.ios||0});
+  const sR = h('input',{type:'checkbox', checked:mo.ranking !== false}), sC = h('input',{type:'checkbox', checked:mo.compras !== false});
+  return h('div',{}, h('h2',{},'Control del juego'),
+    h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Mantenimiento'), h('p',{cls:'nota'},'Mientras esté prendido nadie puede jugar y ven el mensaje. Quien está en una partida la termina primero.'),
+      casilla('Juego en mantenimiento', mAct), campo('Mensaje', mMsj),
+      h('div',{cls:'fila'}, h('button',{cls:'b ' + (m.activo ? 'verde' : 'rojo'), onclick:()=>{ if (mAct.checked && !confirm('¿Poner el juego en mantenimiento? Nadie podrá jugar.')) return;
+        hacer('Guardar mantenimiento', () => db.ref('config/mantenimiento').set({activo:mAct.checked, mensaje:mMsj.value.trim()})); }},'Guardar mantenimiento'))),
+    h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Versión mínima obligatoria'), h('p',{cls:'nota'},'El que tenga una versión menor debe actualizar. Es el número VERSION de scripts/datos.gd (hoy el juego va en 1). Con 0 no se exige nada.'),
+      campo('Android', vA), campo('iPhone', vI),
+      h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>confirm('¿Exigir versión ' + vA.value + ' en Android y ' + vI.value + ' en iPhone? Los que tengan una menor no podrán jugar.') &&
+        hacer('Guardar versión mínima', () => db.ref('config/version_min').set({android:Number(vA.value)||0, ios:Number(vI.value)||0}))},'Guardar versión mínima'))),
+    h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Interruptores'), h('p',{cls:'nota'},'Prender o apagar partes del juego para todos, sin publicar versión nueva.'),
+      casilla('Tabla mundial', sR), casilla('Compra de tapas', sC),
+      h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>hacer('Guardar interruptores', () => db.ref('config/modos').set({ranking:sR.checked, compras:sC.checked}))},'Guardar interruptores'))));
+}
+</script>
+</body>
+</html>

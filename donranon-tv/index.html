@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Don Ranón al rescate · Torneo en vivo</title>
+<style>
+body[data-tema=tricolor]{--f1:#1b1350;--f2:#0d2a7a;--panel:#1c2a8c;--acento:#fcd116;--a2:#e8112d;--tinta:#fff8e3;--suave:#b9c4ff}
+body[data-tema=cancha]{--f1:#0b3d1e;--f2:#125c2c;--panel:#17703a;--acento:#ffe27a;--a2:#ff7a3c;--tinta:#f4fff0;--suave:#b6e6c2}
+body[data-tema=neon]{--f1:#0a0420;--f2:#1a0a4a;--panel:#231066;--acento:#39f5ff;--a2:#ff4dd8;--tinta:#f3ecff;--suave:#b9a6ff}
+body[data-tema=fiesta]{--f1:#1a0a2e;--f2:#4a0f3a;--panel:#5c1648;--acento:#ffb03c;--a2:#ff5470;--tinta:#fff3e6;--suave:#f0b6c8}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:var(--tinta);background:linear-gradient(135deg,var(--f1),var(--f2));overflow:hidden}
+.todo{height:100vh;display:grid;grid-template-rows:auto 1fr;padding:2vh 2vw;gap:2vh}
+header{display:grid;grid-template-columns:auto 1fr auto;gap:2vw;align-items:center}
+.vivo{background:var(--a2);color:#fff;font-weight:800;padding:.6vh 1.2vw;border-radius:999px;font-size:2.2vh;letter-spacing:.1em}
+.vivo.fin{background:#555}
+h1{margin:0;font-size:5.2vh;color:var(--acento);line-height:1.05}
+.reloj{font-size:6vh;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.reloj small{display:block;font-size:1.9vh;color:var(--suave);font-weight:600}
+.avance{grid-column:1/-1;height:1.2vh;background:rgba(0,0,0,.35);border-radius:1vh;overflow:hidden}
+.avance i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acento),var(--a2));transition:width 1s linear}
+.cuerpo{display:grid;grid-template-columns:30vw 1fr;gap:2vw;min-height:0}
+.lado{display:flex;flex-direction:column;gap:1.6vh}
+.tarjeta{background:var(--panel);border-radius:2vh;padding:2vh 1.6vw;border:.3vh solid rgba(255,255,255,.12)}
+.tarjeta h2{margin:0 0 .8vh;font-size:1.9vh;color:var(--suave);text-transform:uppercase;letter-spacing:.08em}
+.tarjeta p{margin:0;font-size:2.8vh;font-weight:700}
+.codigo{font-size:min(5.4vh,var(--cod,5.4vh));white-space:nowrap;font-weight:900;color:var(--acento);letter-spacing:.08em;word-break:break-all}
+ol{margin:1vh 0 0;padding-left:1.4em;font-size:2.2vh;line-height:1.5}
+.tabla{display:flex;flex-direction:column;gap:1.2vh;min-height:0}
+.podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:1.2vw;align-items:end}
+.pod{background:var(--panel);border-radius:2vh;padding:1.6vh 1vw;text-align:center;border:.4vh solid rgba(255,255,255,.15)}
+.pod.p1{border-color:var(--acento);padding-top:2.6vh;padding-bottom:2.6vh;box-shadow:0 0 4vh rgba(255,255,255,.12)}
+.pod .n{font-size:2.4vh;font-weight:900;color:var(--suave)} .pod.p1 .n{color:var(--acento)}
+.pod .a{font-size:3.4vh;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pod.p1 .a{font-size:4.2vh}
+.pod .m{font-size:4.4vh;font-weight:900;color:var(--acento)} .pod.p1 .m{font-size:5.6vh}
+.pod .t{font-size:2.1vh;color:var(--suave)}
+.filas{position:relative;flex:1;min-height:0}
+.fila{position:absolute;left:0;right:0;height:6.2vh;display:grid;grid-template-columns:5vh 1fr auto auto;gap:1.2vw;align-items:center;background:rgba(0,0,0,.28);border-radius:1.4vh;padding:0 1.2vw;font-size:2.7vh;font-weight:700;transition:top .6s ease}
+.fila .n{color:var(--suave)} .fila .a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .fila .a small{color:var(--suave);font-weight:500;font-size:1.9vh}
+.fila .m{color:var(--acento)} .fila .t{color:var(--suave);font-size:2.1vh;min-width:8vh;text-align:right}
+.empate .t{color:var(--a2);font-weight:800}
+.letrero{font-size:2vh;color:var(--a2);font-weight:800;text-align:center;min-height:2.6vh}
+.vacio{font-size:3.4vh;text-align:center;color:var(--suave);padding-top:8vh}
+#colores{position:fixed;right:1vw;bottom:1vh;background:rgba(0,0,0,.4);color:var(--tinta);border:0;border-radius:1vh;padding:.8vh 1.2vw;font-size:1.7vh;cursor:pointer;opacity:.5}
+#colores:hover{opacity:1}
+#caido{position:fixed;left:50%;top:1vh;transform:translateX(-50%);background:var(--a2);color:#fff;font-weight:800;padding:.8vh 2vw;border-radius:1vh;display:none;font-size:2.2vh;z-index:5}
+@media (max-aspect-ratio:1/1){
+  body{overflow:auto} .todo{height:auto;min-height:100vh;padding:14px;gap:12px}
+  header{grid-template-columns:auto 1fr} .reloj{grid-column:1/-1;text-align:left;font-size:34px} .reloj small{font-size:13px}
+  h1{font-size:26px} .vivo{font-size:13px;padding:4px 10px} .avance{height:8px}
+  .cuerpo{grid-template-columns:1fr} .lado{order:2;gap:10px} .tarjeta{padding:12px;border-radius:14px} .tarjeta h2{font-size:12px} .tarjeta p{font-size:17px}
+  .codigo{font-size:30px;white-space:normal} ol{font-size:14px}
+  .podio{grid-template-columns:1fr;gap:8px} .pod,.pod.p1{padding:10px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;text-align:left;align-items:center;border-radius:14px}
+  .pod .n,.pod.p1 .n{font-size:16px} .pod .a,.pod.p1 .a{font-size:18px} .pod .m,.pod.p1 .m{font-size:20px} .pod .t{font-size:12px;grid-column:3}
+  .filas{position:static} .fila{position:static;height:46px;font-size:16px;margin-bottom:6px;grid-template-columns:28px 1fr auto auto;border-radius:10px;padding:0 10px}
+  .fila .a small,.fila .t{font-size:12px;min-width:0} .letrero{font-size:13px} .vacio{font-size:18px;padding-top:20px} #colores{font-size:12px;padding:6px 10px}
+}
+</style>
+</head>
+<body data-tema="tricolor">
+<div id="caido">RECONECTANDO…</div>
+<div class="todo">
+  <header>
+    <div class="vivo" id="vivo">EN VIVO</div>
+    <h1 id="nombre">Don Ranón al rescate</h1>
+    <div class="reloj"><span id="reloj">--:--</span><small id="reloj2"></small></div>
+    <div class="avance"><i id="avance"></i></div>
+  </header>
+  <div class="cuerpo">
+    <div class="lado">
+      <div class="tarjeta"><h2 id="tLugar">Lugar</h2><p id="lugar">—</p></div>
+      <div class="tarjeta"><h2>Premio</h2><p id="premio">—</p></div>
+      <div class="tarjeta" id="como"><h2>Cómo jugar</h2><div class="codigo" id="codigo"></div>
+        <ol><li>Descargue <b>Don Ranón al rescate</b></li><li>Entre a <b>Torneos</b> y elija este torneo</li><li>Escriba el código y ¡a volar!</li></ol></div>
+    </div>
+    <div class="tabla">
+      <div class="podio" id="podio"></div>
+      <div class="letrero" id="letrero"></div>
+      <div class="filas" id="filas"></div>
+    </div>
+  </div>
+</div>
+<button id="colores">Colores</button>
+<script>
+// Página de TV de un torneo local. Es pública y SOLO LEE: no pide cuenta ni puede cambiar nada.
+// Dirección: .../tv/?t=<torneo>&c=<código para mostrar>&tema=tricolor|cancha|neon|fiesta
+const BASE = 'https://don-ranon-rescata-default-rtdb.firebaseio.com';
+const P = new URLSearchParams(location.search), ID = (P.get('t') || '').replace(/[^\w-]/g, ''), CODIGO = (P.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15);
+const TEMAS = ['tricolor','cancha','neon','fiesta'];
+const $ = id => document.getElementById(id);
+let tema = TEMAS.includes(P.get('tema')) ? P.get('tema') : 'tricolor', torneo = null, puestos = {};
+document.body.dataset.tema = tema;
+$('colores').onclick = () => { tema = TEMAS[(TEMAS.indexOf(tema) + 1) % TEMAS.length]; document.body.dataset.tema = tema; P.set('tema', tema); history.replaceState(null, '', '?' + P.toString()); };
+$('codigo').textContent = CODIGO || 'Pida el código';
+if (CODIGO.length > 7) $('codigo').style.setProperty('--cod', (30 / CODIGO.length).toFixed(2) + 'vw');
+function el(tag, cls, texto){ const e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+function falta(ms){ const s = Math.max(0, Math.floor(ms/1000)); return s >= 3600 ? Math.floor(s/3600) + ':' + String(Math.floor(s%3600/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0') : String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
+function reloj(t){ t = Number(t)||0; return Math.floor(t/60) + ':' + (t%60).toFixed(1).padStart(4,'0'); }
+async function leer(camino){ const r = await fetch(BASE + '/' + camino + '.json', {cache:'no-store'}); if (!r.ok) throw new Error(r.status); return r.json(); }
+function tic(){
+  if (!torneo) return;
+  const y = Date.now(), v = $('vivo');
+  if (y < torneo.inicio) { $('reloj').textContent = falta(torneo.inicio - y); $('reloj2').textContent = 'para empezar'; v.textContent = 'YA CASI'; v.className = 'vivo fin'; $('avance').style.width = '0%'; }
+  else if (y <= torneo.fin) { $('reloj').textContent = falta(torneo.fin - y); $('reloj2').textContent = 'para terminar'; v.textContent = 'EN VIVO'; v.className = 'vivo'; $('avance').style.width = Math.min(100, (y - torneo.inicio) / (torneo.fin - torneo.inicio) * 100) + '%'; }
+  else { $('reloj').textContent = '00:00'; $('reloj2').textContent = 'torneo terminado'; v.textContent = 'TERMINADO'; v.className = 'vivo fin'; $('avance').style.width = '100%'; }
+}
+function pintar(tabla){
+  const lista = Object.keys(tabla || {}).map(u => ({u, apodo:String(tabla[u].apodo || '?').slice(0, 14), m:Number(tabla[u].m)||0, t:Number(tabla[u].t)||0, mesa:String(tabla[u].mesa || '').slice(0, 12)}))
+    .sort((a,b) => b.m - a.m || a.t - b.t).slice(0, 10);
+  const empate = i => (i > 0 && lista[i-1].m === lista[i].m) || (i+1 < lista.length && lista[i+1].m === lista[i].m);
+  $('letrero').textContent = lista.some((_, i) => empate(i)) ? 'Empate: gana el más rápido' : '';
+  const podio = $('podio'); podio.replaceChildren();
+  if (!lista.length) { podio.append(el('div')); $('filas').replaceChildren(el('div','vacio','Nadie ha volado todavía. ¡Sea el primero!')); return; }
+  [1,0,2].forEach(i => { const p = lista[i]; if (!p) return podio.append(el('div'));
+    const d = el('div','pod p' + (i+1) + (empate(i) ? ' empate' : '')); d.append(el('div','n', (i+1) + '°'), el('div','a', p.apodo), el('div','m', p.m + ' m'), el('div','t', reloj(p.t) + (p.mesa ? ' · Mesa ' + p.mesa : ''))); podio.append(d); });
+  const filas = $('filas'); filas.querySelectorAll('.vacio').forEach(e => e.remove());
+  const vistos = {};
+  lista.slice(3).forEach((p, k) => { vistos[p.u] = 1;
+    let f = puestos[p.u]; if (!f) { f = puestos[p.u] = el('div','fila'); f.append(el('div','n'), el('div','a'), el('div','m'), el('div','t')); filas.append(f); }
+    f.className = 'fila' + (empate(k+3) ? ' empate' : ''); f.style.top = (k * 7.2) + 'vh';
+    f.children[0].textContent = k + 4; f.children[1].replaceChildren(p.apodo + ' ', el('small','', p.mesa ? 'Mesa ' + p.mesa : '')); f.children[2].textContent = p.m + ' m'; f.children[3].textContent = reloj(p.t); });
+  for (const u in puestos) if (!vistos[u]) { puestos[u].remove(); delete puestos[u]; }
+}
+async function cargar(){
+  try {
+    if (!ID) throw new Error('falta');
+    const t = await leer('locales/' + ID);
+    if (!t) { $('nombre').textContent = 'Este torneo no existe'; return; }
+    torneo = t; $('nombre').textContent = String(t.nombre || 'Torneo'); $('lugar').textContent = String(t.lugar || '—'); $('tLugar').textContent = t.tipo === 'vivo' ? 'Transmisión' : 'Negocio';
+    $('premio').textContent = String(t.premio || 'Insignia de campeón');
+    pintar(await leer('locales_tabla/' + ID)); tic();
+    $('caido').style.display = 'none';
+  } catch(e) { if (ID) $('caido').style.display = 'block'; else $('nombre').textContent = 'Falta el torneo en el enlace'; }
+}
+cargar(); setInterval(cargar, 5000); setInterval(tic, 1000);
+</script>
+</body>
+</html>
