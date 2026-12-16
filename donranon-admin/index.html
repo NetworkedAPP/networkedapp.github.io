@@ -269,13 +269,13 @@ const ARTICULOS = [['','Ninguno'],
   ['avatar:timido','Avatar Tímido'],['avatar:bravo','Avatar Bravo'],['avatar:mareado','Avatar Mareado'],['avatar:gamergafas','Avatar Gamer'],['avatar:gamerrey','Avatar Rey Gamer'],
   ['marco:tricolor','Marco Tricolor'],['marco:oro','Marco de Oro'],['marco:networked','Marco Networked'],['marco:marciano','Marco Marciano'],['marco:campeon','Marco Campeón']];
 const nomArt = id => (ARTICULOS.find(a => a[0] === id) || ['', id])[1];
-function textoPremio(p){ return [p.monedas ? p.monedas + ' monedas' : '', p.tapas ? p.tapas + ' tapas' : '', p.articulo ? nomArt(p.articulo) : ''].filter(Boolean).join(' + ') || '—'; }
+function textoPremio(p){ return [p.monedas ? p.monedas + ' monedas' : '', p.tapas ? p.tapas + ' tapitas' : '', p.articulo ? nomArt(p.articulo) : ''].filter(Boolean).join(' + ') || '—'; }
 function camposPremio(){
   const mo = h('input',{type:'number', min:0, max:100000, value:0}), ta = h('input',{type:'number', min:0, max:5000, value:0}),
     ar = h('select',{}, ARTICULOS.map(([v,t]) => h('option',{value:v}, t))), me = h('input',{type:'text', maxLength:120, placeholder:'Gracias por acompañarnos en el live.'});
   const leer = () => { const p = {monedas:Math.min(100000, Math.max(0, Math.floor(Number(mo.value)||0))), tapas:Math.min(5000, Math.max(0, Math.floor(Number(ta.value)||0))), articulo:ar.value, mensaje:me.value.trim()};
     return (p.monedas || p.tapas || p.articulo) ? p : null; };
-  return {els:[campo('Monedas (máx. 100.000)', mo), campo('Tapas (máx. 5.000)', ta), campo('Artículo', ar), campo('Mensaje para el jugador (opcional)', me)], leer};
+  return {els:[campo('Monedas (máx. 100.000)', mo), campo('Tapitas (máx. 5.000)', ta), campo('Artículo', ar), campo('Mensaje para el jugador (opcional)', me)], leer};
 }
 function fecha(t){ return t ? new Date(t).toLocaleString('es-CO', {dateStyle:'short', timeStyle:'short'}) : ''; }
 let regaloA = null;
@@ -360,7 +360,7 @@ function pintarControl(){
       casilla('Mostrar anuncios entre partidas', aAct), campo('Partidas sin anuncios para un jugador nuevo', aGra), campo('Partidas seguidas entre un anuncio y otro', aCad), campo('Minutos mínimos desde que abrió el juego y desde el último anuncio', aMin),
       h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>hacer('Guardar anuncios', () => db.ref('config/anuncios').set({activo:aAct.checked ? 1 : 0, gracia:Math.max(0, Number(aGra.value)||0), cada:Math.max(1, Number(aCad.value)||1), minutos:Math.max(0, Number(aMin.value)||0)}))},'Guardar anuncios'))),
     h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Interruptores'), h('p',{cls:'nota'},'Prender o apagar partes del juego para todos, sin publicar versión nueva.'),
-      casilla('Tabla mundial', sR), casilla('Compra de tapas', sC),
+      casilla('Tabla mundial', sR), casilla('Compra de tapitas', sC),
       h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>hacer('Guardar interruptores', () => db.ref('config/modos').set({ranking:sR.checked, compras:sC.checked}))},'Guardar interruptores'))));
 }
 </script>
