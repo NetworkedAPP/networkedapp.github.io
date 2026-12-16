@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /rabote-admin/
+Disallow: /donranon-admin/
 Sitemap: https://networkedapp.github.io/sitemap.xml
