@@ -328,7 +328,8 @@ function pintarCrear(){
 }
 // ---- regalos y códigos ----
 // Los mismos artículos que tiene el juego (scripts/datos.gd). Si se agrega uno allá, se agrega aquí.
-const ARTICULOS = [['','Ninguno'],
+const SIN_AN = 'extra:sin_anuncios', V_SIN_AN = 6;  // "Quitar anuncios" de regalo: el juego lo entiende desde la versión 6 (0.1.5)
+const ARTICULOS = [['','Ninguno'], [SIN_AN,'Quitar anuncios (sin publicidad para siempre)'],
   ['pinta:tejero','Pinta Tejero'],['pinta:rojo','Pinta Camiseta roja'],['pinta:urbano','Pinta Urbano'],['pinta:bolirana','Pinta Boliranero'],['pinta:patrio','Pinta Tricolor'],['pinta:boyacense','Pinta Boyacense'],['pinta:ejecutivo','Pinta Ejecutivo'],
   ['pinta:rapero','Pinta Rapero'],['pinta:kpop','Pinta Idol'],['pinta:rockero','Pinta Rockero (legendaria)'],['pinta:neon','Pinta Neón (legendaria)'],['pinta:gamer','Pinta Gamer'],['pinta:navidad','Pinta Navideño'],['pinta:mago','Pinta Mago (legendaria)'],
   ['avatar:saluda','Avatar Caballero'],['avatar:gafas','Avatar Chévere'],['avatar:baila','Avatar Bailador'],['avatar:empanada','Avatar Empanada'],['avatar:fiesta','Avatar Parrandero'],['avatar:beso','Avatar Besito'],['avatar:dormido','Avatar Siesta'],
@@ -349,7 +350,11 @@ function pintarRegalos(){
   const q = busca.trim().toLowerCase(), js = q ? jugadores().filter(j => j.apodo.toLowerCase().includes(q)).slice(0, 12) : [];
   const pr = camposPremio();
   const enviar = () => { const p = pr.leer(); if (!regaloA) return avisar('Primero elija al jugador', true); if (!p) return avisar('El regalo está vacío', true);
-    const j = regaloA; if (!confirm('¿Enviar a "' + j.apodo + '": ' + textoPremio(p) + '?')) return;
+    const j = regaloA;
+    if (p.articulo === SIN_AN) { const f = D.jugadores[j.id] || {};
+      if (f.plat === 'ios') return avisar('En iPhone no se puede regalar Quitar anuncios: Apple solo deja regalar monedas.', true);
+      if ((f.v||0) < V_SIN_AN) return avisar('Ese jugador todavía tiene una versión vieja del juego' + (f.v ? ' (' + f.v + ')' : '') + '. Con ella el regalo se perdería. Pídale que actualice a la 0.1.5 y que abra el juego una vez.', true); }
+    if (!confirm('¿Enviar a "' + j.apodo + '": ' + textoPremio(p) + '?')) return;
     hacer('Enviar regalo', async () => { p.t = firebase.database.ServerValue.TIMESTAMP; await db.ref('regalos/' + j.id).push(p);
       await db.ref('regalos_reg').push(Object.assign({a:j.id, apodo:j.apodo, por:auth.currentUser.uid}, p)); }); };
   const pend = []; for (const u in D.regalos) for (const r in D.regalos[u]) pend.push(Object.assign({u, r}, D.regalos[u][r]));
@@ -378,6 +383,7 @@ function pintarCodigos(){
     if (!/^[A-Z0-9]{4,15}$/.test(c)) return avisar('El código debe tener de 4 a 15 letras o números, sin espacios', true);
     if (D.codigos[c]) return avisar('Ese código ya existe. Bórrelo primero o use otro', true);
     if (!p) return avisar('El código no regala nada', true);
+    if (p.articulo === SIN_AN && !confirm('Ojo: Quitar anuncios por código solo lo reciben los jugadores de Android con la versión 0.1.5 o más nueva. Quien use el código con una versión vieja o en iPhone lo gasta y no recibe la parte de Quitar anuncios. ¿Seguir?')) return;
     if (!confirm('¿Crear el código ' + c + ' que regala ' + textoPremio(p) + '?')) return;
     hacer('Crear código', () => db.ref('codigos/' + c).set(Object.assign(p, {activo:true, max:Math.max(0, Math.floor(Number(max.value)||0)), vence:Number(dias.value) ? ahora() + Number(dias.value) * 86400000 : 0, creado:firebase.database.ServerValue.TIMESTAMP}))); };
   const ids = Object.keys(D.codigos).sort((a,b) => (D.codigos[b].creado||0) - (D.codigos[a].creado||0));
