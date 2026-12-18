@@ -64,7 +64,7 @@ const CONFIG = {
 firebase.initializeApp(CONFIG);
 const auth = firebase.auth(), db = firebase.database();
 const raiz = document.getElementById('raiz');
-let D = {ranking:{}, bloqueados:{}, advertencias:{}, revisados:{}, config:{}, locales:{}, locales_tabla:{}, locales_jug:{}, locales_mas:{}, locales_priv:{}, regalos:{}, regalos_reg:{}, codigos:{}, codigos_cuenta:{}};
+let D = {ranking:{}, bloqueados:{}, advertencias:{}, revisados:{}, config:{}, locales:{}, locales_tabla:{}, locales_jug:{}, locales_mas:{}, locales_priv:{}, regalos:{}, regalos_reg:{}, codigos:{}, codigos_cuenta:{}, jugadores:{}, compras:{}, compras_estado:{}, cobros:{}};
 let desfase = 0; db.ref('.info/serverTimeOffset').on('value', s => desfase = s.val() || 0);
 const ahora = () => Date.now() + desfase;
 let seccion = 'resumen', filtro = 'pendientes', busca = '', pagina = 0;
@@ -116,7 +116,7 @@ function pintarNoAdmin(u){
 
 // ---- datos ----
 async function cargar(){
-  const nombres = ['ranking','bloqueados','advertencias','revisados','config','locales','locales_tabla','locales_jug','locales_mas','locales_priv','regalos','regalos_reg','codigos','codigos_cuenta'];
+  const nombres = ['ranking','bloqueados','advertencias','revisados','config','locales','locales_tabla','locales_jug','locales_mas','locales_priv','regalos','regalos_reg','codigos','codigos_cuenta','jugadores','compras','compras_estado','cobros'];
   const r = await Promise.all(nombres.map(n => db.ref(n).get().then(s => s.val() || {}).catch(() => ({}))));
   nombres.forEach((n,i) => D[n] = r[i]);
   pintar();
@@ -132,9 +132,9 @@ function jugadores(){
 }
 
 // ---- pintar ----
-const SECCIONES = [['resumen','Resumen'],['nombres','Jugadores y nombres'],['torneos','Torneos locales'],['crear','Crear torneo'],['regalos','Regalos'],['codigos','Códigos de regalo'],['avisos','Avisos'],['control','Control del juego']];
+const SECCIONES = [['resumen','Resumen'],['todos','Todos los jugadores'],['compras','Compras'],['nombres','Revisar nombres'],['torneos','Torneos locales'],['crear','Crear torneo'],['regalos','Regalos'],['codigos','Códigos de regalo'],['avisos','Avisos'],['control','Control del juego']];
 function pintar(){
-  const cuerpo = {resumen:pintarResumen, nombres:pintarNombres, torneos:pintarTorneos, crear:pintarCrear, regalos:pintarRegalos, codigos:pintarCodigos, avisos:pintarAvisos, control:pintarControl}[seccion]();
+  const cuerpo = {resumen:pintarResumen, todos:pintarTodos, compras:pintarCompras, nombres:pintarNombres, torneos:pintarTorneos, crear:pintarCrear, regalos:pintarRegalos, codigos:pintarCodigos, avisos:pintarAvisos, control:pintarControl}[seccion]();
   raiz.replaceChildren(h('div',{cls:'app'},
     h('nav',{}, h('div',{cls:'marca'},'Don Ranón · Admin'),
       SECCIONES.map(([id,t]) => h('button',{cls:'b' + (id===seccion?' activo':''), onclick:()=>{seccion=id; pagina=0; pintar();}}, t)),
@@ -179,7 +179,7 @@ function pintarNombres(){
     quitar: j => confirm('¿Quitar el récord de "' + j.apodo + '" (' + (j.m||0) + ' m) de la tabla? Podrá volver a subir uno nuevo.') && hacer('Quitar de la tabla', () => db.ref('ranking/' + j.id).remove()),
   };
   const btn = (t, cls, fn, j) => h('button',{cls:'b chico ' + cls, onclick:()=>fn(j)}, t);
-  return h('div',{}, h('h2',{},'Jugadores y nombres'),
+  return h('div',{}, h('h2',{},'Revisar nombres'),
     h('p',{cls:'nota'}, total + ' jugadores conocidos. El panel marca solo los sospechosos; usted decide.'),
     h('div',{cls:'barra'},
       h('input',{type:'search', placeholder:'Buscar apodo…', value:busca, onchange:e=>{busca=e.target.value; pagina=0; pintar();}}),
@@ -194,6 +194,72 @@ function pintarNombres(){
         h('td',{cls:'acc'}, !j.ok && !j.blo && !j.adv && btn('Bien','verde',A.bien,j), !j.adv && !j.blo && btn('Pedir cambio','azul',A.cambio,j), j.adv && btn('Quitar advertencia','',A.quitarAdv,j),
           j.enTabla && btn('Quitar de la tabla','',A.quitar,j), j.blo ? btn('Desbloquear','',A.desbloquear,j) : btn('Bloquear','rojo',A.bloquear,j)))) : h('tr',{}, h('td',{colSpan:5, cls:'nota'},'Nadie en este filtro.'))),
     h('div',{cls:'barra', style:'margin-top:10px'}, h('button',{cls:'b', disabled:pagina<=0, onclick:()=>{pagina--; pintar();}},'Anterior'), h('span',{cls:'nota'},'Página ' + (pagina+1) + ' de ' + paginas), h('button',{cls:'b', disabled:pagina>=paginas-1, onclick:()=>{pagina++; pintar();}},'Siguiente')));
+}
+// ---- todos los jugadores ----
+// jugadores/<uid>: la ficha que el juego actualiza cada vez que se abre (desde la versión 0.1.4).
+let orden = 'visto', buscaJ = '', pagJ = 0;
+const DIA = 86400000;
+function hace(t){ if (!t) return '—'; const d = ahora() - t; return d < 3600000 ? 'hace ' + Math.max(1, Math.floor(d/60000)) + ' min' : d < DIA ? 'hace ' + Math.floor(d/3600000) + ' h' : 'hace ' + Math.floor(d/DIA) + ' d'; }
+function listaCompras(){
+  const l = [];
+  for (const u in D.compras) for (const k in D.compras[u]) { const c = D.compras[u][k] || {}; const e = (D.compras_estado[u] || {})[k];
+    l.push({u, k, p:String(c.p||''), tapas:Number(c.tapas)||0, orden:String(c.orden||''), plat:String(c.plat||''), t:Number(c.t)||0, estado:e ? String(e.e||'') : '', apodo:String((D.jugadores[u]||{}).apodo || (D.ranking[u]||{}).apodo || '?')}); }
+  return l.sort((a,b) => b.t - a.t);
+}
+function pintarTodos(){
+  const cs = listaCompras(), porJ = {}; cs.forEach(c => porJ[c.u] = (porJ[c.u]||0) + 1);
+  let js = Object.keys(D.jugadores).map(id => Object.assign({id}, D.jugadores[id]));
+  const y = ahora(), total = js.length;
+  const cif = [cifra(total,'jugadores registrados'), cifra(js.filter(j => y - (j.visto||0) < DIA).length,'entraron hoy (24 h)'), cifra(js.filter(j => y - (j.visto||0) < 7*DIA).length,'activos esta semana'),
+    cifra(js.filter(j => y - (j.desde||0) < DIA).length,'nuevos hoy'), cifra(js.filter(j => j.plat === 'ios').length,'en iPhone'), cifra(Object.keys(porJ).length,'han comprado')];
+  const q = buscaJ.trim().toLowerCase(); if (q) js = js.filter(j => String(j.apodo||'').toLowerCase().includes(q));
+  const ordenes = {visto:['Última entrada', j => j.visto||0], desde:['Más nuevos', j => j.desde||0], record:['Mejor récord', j => j.record||0], partidas:['Más partidas', j => j.partidas||0], tapas:['Más tapitas', j => j.tapas||0], compras:['Más compras', j => porJ[j.id]||0]};
+  js.sort((a,b) => ordenes[orden][1](b) - ordenes[orden][1](a));
+  const POR = 50, paginas = Math.max(1, Math.ceil(js.length/POR)); pagJ = Math.min(pagJ, paginas-1);
+  return h('div',{}, h('h2',{},'Todos los jugadores'),
+    h('p',{cls:'nota'},'Cada jugador aparece aquí cuando abre el juego con la versión 0.1.4 o más nueva. Los que borraron sus datos en línea no salen.'),
+    h('div',{cls:'cifras'}, cif),
+    h('div',{cls:'barra'}, h('input',{type:'search', placeholder:'Buscar apodo…', value:buscaJ, onchange:e=>{buscaJ=e.target.value; pagJ=0; pintar();}}),
+      h('select',{onchange:e=>{orden=e.target.value; pagJ=0; pintar();}}, Object.keys(ordenes).map(o => h('option',{value:o, selected:o===orden}, 'Ordenar: ' + ordenes[o][0])))),
+    h('table',{}, h('tr',{}, h('th',{},'Apodo'), h('th',{},'Celular'), h('th',{},'Versión'), h('th',{},'Partidas'), h('th',{},'Récord'), h('th',{},'Pase'), h('th',{},'Tapitas'), h('th',{},'Compras'), h('th',{},'Primera vez'), h('th',{},'Última entrada')),
+      js.length ? js.slice(pagJ*POR, pagJ*POR+POR).map(j => h('tr',{}, h('td',{}, h('b',{}, String(j.apodo||'?')), D.bloqueados[j.id] && h('span',{cls:'chapa c-blo', style:'margin-left:6px'},'Bloqueado')),
+        h('td',{}, j.plat === 'ios' ? 'iPhone' : 'Android'), h('td',{}, j.v||''), h('td',{}, j.partidas||0), h('td',{}, (j.record||0) + ' m'), h('td',{}, 'Nivel ' + (j.nivel||0)), h('td',{}, j.tapas||0),
+        h('td',{}, porJ[j.id] || '—'), h('td',{}, fecha(j.desde)), h('td',{}, hace(j.visto)))) : h('tr',{}, h('td',{colSpan:10, cls:'nota'}, total ? 'Nadie con ese apodo.' : 'Todavía no hay jugadores registrados.'))),
+    h('div',{cls:'barra', style:'margin-top:10px'}, h('button',{cls:'b', disabled:pagJ<=0, onclick:()=>{pagJ--; pintar();}},'Anterior'), h('span',{cls:'nota'},'Página ' + (pagJ+1) + ' de ' + paginas), h('button',{cls:'b', disabled:pagJ>=paginas-1, onclick:()=>{pagJ++; pintar();}},'Siguiente')));
+}
+// ---- compras ----
+// compras/<uid>/<pedido>: la anota el juego cuando entrega una compra. compras_estado: lo que marca el panel.
+// cobros/<uid>/<pedido>: el descuento que el juego le aplica al jugador la próxima vez que abra.
+const PRODUCTOS = {tapas_50:['50 tapitas',2000], tapas_150:['150 tapitas',5000], tapas_400:['400 tapitas',11000], tapas_1000:['1000 tapitas',24500], tapas_2200:['2200 tapitas',49500], quitar_anuncios:['Quitar anuncios',5000]};
+const pesos = n => '$' + Math.round(n).toLocaleString('es-CO');
+let buscaC = '', pagC = 0;
+function pintarCompras(){
+  let cs = listaCompras();
+  const buenas = cs.filter(c => c.estado !== 'reembolsada'), valor = l => l.reduce((s,c) => s + c.p.split(',').reduce((x,id) => x + ((PRODUCTOS[id]||[0,0])[1]), 0), 0);
+  const cif = [cifra(cs.length,'compras anotadas'), cifra(new Set(cs.map(c=>c.u)).size,'jugadores que compraron'), cifra(buenas.reduce((s,c)=>s+c.tapas,0),'tapitas vendidas'),
+    cifra(pesos(valor(buenas)),'valor de lista (COP)'), cifra(cs.length - buenas.length,'reembolsadas')];
+  const q = buscaC.trim().toLowerCase(); if (q) cs = cs.filter(c => c.apodo.toLowerCase().includes(q) || c.orden.toLowerCase().includes(q));
+  const POR = 50, paginas = Math.max(1, Math.ceil(cs.length/POR)); pagC = Math.min(pagC, paginas-1);
+  const reembolsar = c => { const esAn = c.p.includes('quitar_anuncios');
+    if (!confirm('¿Marcar como REEMBOLSADA la compra de "' + c.apodo + '" (' + c.p + ')?\n\nAl jugador se le ' + (esAn ? 'vuelven a activar los anuncios' : 'descuentan ' + c.tapas + ' tapitas') + ' la próxima vez que abra el juego. Hágalo solo si el reembolso aparece en la tienda.')) return;
+    hacer('Marcar reembolsada', () => db.ref().update({['compras_estado/' + c.u + '/' + c.k]:{e:'reembolsada', por:auth.currentUser.uid, t:firebase.database.ServerValue.TIMESTAMP},
+      ['cobros/' + c.u + '/' + c.k]: esAn ? {anuncios:true, tapas:c.tapas} : {tapas:c.tapas}})); };
+  const deshacer = c => confirm('¿Quitar la marca de reembolsada? Si el descuento todavía no se le aplicó al jugador, se cancela; si ya se aplicó, no se le devuelve solo (envíele un regalo).') &&
+    hacer('Quitar marca', () => db.ref().update({['compras_estado/' + c.u + '/' + c.k]:null, ['cobros/' + c.u + '/' + c.k]:null}));
+  return h('div',{}, h('h2',{},'Compras'),
+    h('p',{cls:'nota'},'Aquí queda cada compra que el juego entrega (desde la versión 0.1.4). El panel NO sabe solo si hubo un reembolso: revíselo en Play Console › Gestión de pedidos (o en App Store Connect) buscando el número de pedido, y márquelo aquí. El valor es el precio de lista en pesos, no lo que realmente le paga la tienda.'),
+    h('div',{cls:'cifras'}, cif),
+    h('div',{cls:'barra'}, h('input',{type:'search', placeholder:'Buscar apodo o número de pedido…', value:buscaC, style:'min-width:280px', onchange:e=>{buscaC=e.target.value; pagC=0; pintar();}})),
+    h('table',{}, h('tr',{}, h('th',{},'Fecha'), h('th',{},'Jugador'), h('th',{},'Producto'), h('th',{},'Valor'), h('th',{},'Número de pedido'), h('th',{},'Tienda'), h('th',{},'Estado'), h('th',{},'Acciones')),
+      cs.length ? cs.slice(pagC*POR, pagC*POR+POR).map(c => { const pendiente = !!(D.cobros[c.u] || {})[c.k];
+        return h('tr',{}, h('td',{}, fecha(c.t)), h('td',{}, h('b',{}, c.apodo), D.bloqueados[c.u] && h('span',{cls:'chapa c-blo', style:'margin-left:6px'},'Bloqueado')),
+          h('td',{}, c.p.split(',').map(id => (PRODUCTOS[id]||[id])[0]).join(' + ')), h('td',{}, pesos(valor([c]))), h('td',{}, h('code',{}, c.orden || '—')), h('td',{}, c.plat === 'ios' ? 'App Store' : 'Google Play'),
+          h('td',{}, c.estado === 'reembolsada' ? [h('span',{cls:'chapa c-blo'},'Reembolsada'), h('span',{cls:'chapa ' + (pendiente ? 'c-sos' : 'c-ok')}, pendiente ? 'Descuento pendiente' : 'Descontada')] : h('span',{cls:'chapa c-ok'},'Pagada')),
+          h('td',{cls:'acc'}, c.estado === 'reembolsada' ? h('button',{cls:'b chico', onclick:()=>deshacer(c)},'Quitar marca') : h('button',{cls:'b chico rojo', onclick:()=>reembolsar(c)},'Marcar reembolsada'),
+            !D.bloqueados[c.u] && h('button',{cls:'b chico', onclick:()=>confirm('¿Bloquear a "' + c.apodo + '"? Sale de la tabla mundial y no puede jugar torneos ni usar códigos.') && hacer('Bloquear', async () => {
+              await db.ref('bloqueados/' + c.u).set({apodo:c.apodo, t:firebase.database.ServerValue.TIMESTAMP}); await db.ref('ranking/' + c.u).remove(); })},'Bloquear'))); })
+        : h('tr',{}, h('td',{colSpan:8, cls:'nota'},'Todavía no hay compras anotadas.'))),
+    h('div',{cls:'barra', style:'margin-top:10px'}, h('button',{cls:'b', disabled:pagC<=0, onclick:()=>{pagC--; pintar();}},'Anterior'), h('span',{cls:'nota'},'Página ' + (pagC+1) + ' de ' + paginas), h('button',{cls:'b', disabled:pagC>=paginas-1, onclick:()=>{pagC++; pintar();}},'Siguiente')));
 }
 // ---- torneos locales ----
 function falta(ms){ const s = Math.max(0, Math.floor(ms/1000)); return s >= 3600 ? Math.floor(s/3600) + ' h ' + String(Math.floor(s%3600/60)).padStart(2,'0') + ' min' : Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
