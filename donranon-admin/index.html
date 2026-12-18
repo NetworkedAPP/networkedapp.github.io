@@ -412,6 +412,11 @@ function pintarAvisos(){
     h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>{ if (enl.value && !enl.value.startsWith('https://')) return avisar('El enlace debe empezar por https://', true);
       hacer('Guardar aviso', () => db.ref('config/aviso').set({activo:act.checked, titulo:tit.value.trim(), texto:txt.value.trim(), boton:bot.value.trim(), enlace:enl.value.trim()})); }},'Guardar aviso'))));
 }
+// Cuántos jugadores hay en cada versión del juego (según la última vez que abrieron el juego).
+function cuentaVersiones(){ const r = {android:{}, ios:{}}; for (const id in D.jugadores) { const j = D.jugadores[id], p = j.plat === 'ios' ? 'ios' : 'android', v = Number(j.v)||0; r[p][v] = (r[p][v]||0) + 1; } return r; }
+function maxVersion(){ const c = cuentaVersiones(), m = o => Math.max(0, ...Object.keys(o).map(Number)); return {android:m(c.android), ios:m(c.ios)}; }
+function versionesEnUso(){ const c = cuentaVersiones(), t = o => Object.keys(o).map(Number).sort((a,b) => b - a).map(v => 'versión ' + v + ': ' + o[v]).join(', ') || 'nadie todavía';
+  return 'Android: ' + t(c.android) + '. iPhone: ' + t(c.ios) + '.'; }
 function pintarControl(){
   const m = D.config.mantenimiento || {}, v = D.config.version_min || {}, mo = D.config.modos || {};
   const mAct = h('input',{type:'checkbox', checked:!!m.activo}), mMsj = h('textarea',{maxLength:200, value:m.mensaje||'', placeholder:'Estamos mejorando el juego. Vuelva en un ratico, mijo.'});
@@ -425,10 +430,15 @@ function pintarControl(){
       casilla('Juego en mantenimiento', mAct), campo('Mensaje', mMsj),
       h('div',{cls:'fila'}, h('button',{cls:'b ' + (m.activo ? 'verde' : 'rojo'), onclick:()=>{ if (mAct.checked && !confirm('¿Poner el juego en mantenimiento? Nadie podrá jugar.')) return;
         hacer('Guardar mantenimiento', () => db.ref('config/mantenimiento').set({activo:mAct.checked, mensaje:mMsj.value.trim()})); }},'Guardar mantenimiento'))),
-    h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Versión mínima obligatoria'), h('p',{cls:'nota'},'El que tenga una versión menor debe actualizar. Es el número VERSION de scripts/datos.gd (hoy el juego va en 1). Con 0 no se exige nada.'),
+    h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Versión mínima obligatoria'), h('p',{cls:'nota'},'El que tenga una versión menor ve el cartel "Actualice el juego" y no puede jugar hasta actualizar. El número es el código de versión, el primero que muestra la tienda: en "5 (0.1.4)" es el 5. Con 0 no se exige nada.'),
+      h('p',{cls:'nota'}, h('b',{},'Súbalo solo cuando la versión nueva ya esté publicada y se pueda descargar en la tienda.'), ' Si la exige antes, nadie podrá entrar. Android y iPhone van aparte porque cada tienda aprueba en su momento.'),
+      h('p',{cls:'nota'}, 'Versiones que tienen hoy los jugadores — ', versionesEnUso()),
       campo('Android', vA), campo('iPhone', vI),
-      h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>confirm('¿Exigir versión ' + vA.value + ' en Android y ' + vI.value + ' en iPhone? Los que tengan una menor no podrán jugar.') &&
-        hacer('Guardar versión mínima', () => db.ref('config/version_min').set({android:Number(vA.value)||0, ios:Number(vI.value)||0}))},'Guardar versión mínima'))),
+      h('div',{cls:'fila'}, h('button',{cls:'b oro', onclick:()=>{ const a = Number(vA.value)||0, i = Number(vI.value)||0, mx = maxVersion();
+        if (a > mx.android && !confirm('OJO: ningún jugador de Android tiene todavía la versión ' + a + ' (la más nueva en uso es la ' + mx.android + '). Si la tienda aún no la ofrece, NADIE podrá jugar en Android. ¿Seguro?')) return;
+        if (i > mx.ios && !confirm('OJO: ningún jugador de iPhone tiene todavía la versión ' + i + ' (la más nueva en uso es la ' + mx.ios + '). Si la App Store aún no la ofrece, NADIE podrá jugar en iPhone. ¿Seguro?')) return;
+        confirm('¿Exigir versión ' + a + ' en Android y ' + i + ' en iPhone? Los que tengan una menor no podrán jugar hasta actualizar.') &&
+        hacer('Guardar versión mínima', () => db.ref('config/version_min').set({android:a, ios:i})); }},'Guardar versión mínima'))),
     h('div',{cls:'forma'}, h('h3',{style:'margin-top:0'},'Anuncios entre partidas'), h('p',{cls:'nota'},'Anuncio de pantalla completa al tocar JUGAR. Nunca sale en medio del vuelo ni en torneos, ni a quien compró "Quitar anuncios". Deben cumplirse las tres condiciones a la vez. Los anuncios con premio (seguir, duplicar) no dependen de esto.'),
       casilla('Mostrar anuncios entre partidas', aAct), campo('Partidas sin anuncios para un jugador nuevo', aGra), campo('Partidas seguidas entre un anuncio y otro', aCad), campo('Minutos mínimos desde que abrió el juego y desde el último anuncio', aMin),
       h('h3',{},'Cofre de regreso'), h('p',{cls:'nota'},'Al volver al menú después de una partida se ofrece un anuncio con premio en monedas. El jugador tiene 5 segundos para decir "No, gracias". Respeta las partidas sin anuncios del jugador nuevo y nunca sale tras un torneo.'),
