@@ -575,6 +575,7 @@ $("codigos").onclick = async e => {
 // [clave, ícono, nombre, encendido si nunca se ha tocado (lo que hace el juego hoy), qué pasa encendido, qué pasa apagado]
 const MODOS = [
   ["ranked", "🏆", "Ranked", false, "Se puede jugar partidas por rango (ELO).", "El botón Ranked dice «Próximamente»."],
+  ["aviso_rival", "⚔️", "Aviso «¡Buscan rival en Ranked!»", true, "Cuando alguien espera rival en Ranked, a los demás les baja un aviso en el menú, Torneos, Tienda y Perfil. Desde la 1.0.27.", "No sale el aviso (Ranked sigue funcionando igual)."],
   ["retas", "🥊", "Retas del barrio", true, "Los jugadores pueden jugar las Retas.", "Las Retas no aparecen."],
   ["torneo_diario", "📅", "Torneo Diario", true, "Hay Torneo Diario con su tabla.", "El Torneo Diario no aparece."],
   ["ligas", "🥇", "Ligas del Torneo Semanal", false, "El Semanal se juega por ligas (Bronce a Leyenda) en grupos de 50.", "El Semanal es una sola tabla para todos (como hoy)."],
