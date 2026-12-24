@@ -576,6 +576,7 @@ $("codigos").onclick = async e => {
 const MODOS = [
   ["ranked", "🏆", "Ranked", false, "Se puede jugar partidas por rango (ELO).", "El botón Ranked dice «Próximamente»."],
   ["aviso_rival", "⚔️", "Aviso «¡Buscan rival en Ranked!»", true, "Cuando alguien espera rival en Ranked, a los demás les baja un aviso en el menú, Torneos, Tienda y Perfil. Desde la 1.0.27.", "No sale el aviso (Ranked sigue funcionando igual)."],
+  ["historia_bogota", "🗺️", "Historia de Bogotá (Temporada 1)", false, "Desde el 1 de enero vuelve a salir el botón «Historia de Bogotá» en JUGAR, con el avance de cada jugador y todos sus personajes. Desde la 1.0.27.", "Desde el 1 de enero la historia de Bogotá queda guardada y oculta: solo se ve la nave (nadie pierde nada)."],
   ["retas", "🥊", "Retas del barrio", true, "Los jugadores pueden jugar las Retas.", "Las Retas no aparecen."],
   ["torneo_diario", "📅", "Torneo Diario", true, "Hay Torneo Diario con su tabla.", "El Torneo Diario no aparece."],
   ["ligas", "🥇", "Ligas del Torneo Semanal", false, "El Semanal se juega por ligas (Bronce a Leyenda) en grupos de 50.", "El Semanal es una sola tabla para todos (como hoy)."],
@@ -586,7 +587,7 @@ const MODOS = [
   ["feria", "🎪", "Feria RABOTE", true, "El domingo el Torneo Diario es la Feria: 3 rondas (Rana Loca, Bolirana Loca y Tejo de Mechas). Desde la 1.0.25.", "El domingo se juega Rana Clásico."]];
 // Los interruptores, por temas (así no queda todo revuelto)
 const BLOQUES = [
-  {ico: "🎮", t: "Modos de juego", d: "Lo que los jugadores pueden abrir desde el menú.", k: ["ranked", "retas"]},
+  {ico: "🎮", t: "Modos de juego", d: "Lo que los jugadores pueden abrir desde el menú.", k: ["ranked", "aviso_rival", "historia_bogota", "retas"]},
   {ico: "🏆", t: "Torneos", d: "El Torneo Diario y cómo se juega el Torneo Semanal.", k: ["torneo_diario", "ligas"]},
   {ico: "🎪", t: "Juegos Locos del Diario", d: "De jueves a domingo el Torneo Diario es un juego loco. Si apagas uno, ese día se juega el Clásico. Funciona desde la versión 1.0.25.", semana: true},
   {ico: "🎉", t: "Eventos especiales", d: "Para un fin de semana o una fecha especial.", k: ["doble_monedas"]}];
