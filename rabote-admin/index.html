@@ -53,7 +53,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--v)}
 .dia{background:var(--p2);border:2px solid var(--b);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:150px;transition:border-color .2s}
 .dia .dn{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--s);text-transform:uppercase}.dia .di{font-size:28px;line-height:1}.dia .dt{font-weight:800;font-size:14px}.dia .ds{font-size:11px;color:var(--s)}
 .dia.fijo{border-style:dashed;opacity:.75}.dia.on{border-color:var(--am);background:linear-gradient(160deg,#3b2a12,var(--p2))}.dia.off{border-color:#4a3d66}
-.dia .sw{margin-top:auto}
+.dia select{width:100%;margin:2px 0;padding:7px 6px;font-size:13px}.pil{width:100%;border:1px solid var(--b);background:transparent;color:var(--s);border-radius:99px;padding:7px 4px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.pil.on{background:var(--am);border-color:var(--am);color:#24160a}
 @media(max-width:1100px){.semana{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:600px){.semana{grid-template-columns:repeat(2,1fr)}.bloque > p.bd{margin-left:0}}
 .modo{background:var(--p2);border:2px solid var(--b);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:flex-start;transition:border-color .2s}
@@ -217,6 +217,12 @@ textarea{resize:vertical}
 <div class="card"><h3>🎮 Interruptores del juego</h3>
 <p class="muted" style="margin:-4px 0 14px">Prende o apaga partes del juego para <b>todos los jugadores</b> al instante, sin actualizar. Toca el interruptor y confirma.</p>
 <div class="modos" id="modos"></div></div>
+<div class="card"><h3>📅 Qué se juega en el Torneo Diario</h3><p class="muted" id="dd-hoy"></p>
+<p class="muted">Escoge para cada día el juego y si es <b>Clásico</b>, <b>Loco</b> o <b>Feria</b> (3 rondas: Rana Loca, Bolirana Loca y Tejo de Mechas). Los cambios empiezan al día siguiente, para no mezclar puntajes. <b>Funciona desde la versión 1.0.27:</b> las versiones de antes siguen con la semana de siempre.</p>
+<div class="semana" id="dd-semana"></div><p class="muted" id="dd-estado"></p><button class="btn" id="dd-guardar" disabled>Guardar la semana</button>
+<h3 style="margin-top:26px">Una fecha especial</h3><p class="muted">Solo ese día: le gana a la semana de arriba.</p>
+<div class="row"><div class="f"><label>Fecha</label><input id="dd-f" type="date"></div><div class="f"><label>Se juega</label><select id="dd-k"></select></div></div>
+<button class="btn" id="dd-f-guardar" style="margin-top:12px">Guardar la fecha</button><table id="dd-fechas" style="margin-top:14px"></table></div>
 <div class="grid2"><div class="card"><h3>📢 Canal de WhatsApp</h3><p class="muted" style="margin:-4px 0 12px">La tarjeta que invita al canal al abrir el juego (una vez al día, hasta que toquen «Unirme»). Actualiza aquí cuántos seguidores van.</p>
 <div class="row"><div class="f"><label>Seguidores ahora</label><input id="w-actual" type="number" min="0" value="0"></div><div class="f"><label>Meta</label><input id="w-meta" type="number" min="1" value="200"></div></div><br>
 <div class="f"><label>Qué pasa si llegan a la meta (sigue a «Si llegamos a 200, …»)</label><input id="w-premio" maxlength="90"></div><br>
@@ -273,14 +279,26 @@ const diaId = (desplaza = 0) => { const d = new Date((ahoraCol() + desplaza * 86
 const lunesDe = s => { const d = new Date((s * 604800 + 4 * 86400) * 1000); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const JUEGOS = ["tejo", "rana", "bolirana"];     // (el mismo orden del juego: Torneo.JUEGOS)
 const nombreJuego = j => ({rana: "Rana", bolirana: "Bolirana", tejo: "Tejo"})[j] || j;
-const SEMANA_RETO = {1: ["rana", "clasico"], 2: ["bolirana", "clasico"], 3: ["tejo", "clasico"], 4: ["rana", "solo_ranas"], 5: ["bolirana", "solo_botellas"], 6: ["tejo", "solo_jugadas"], 0: ["", "sin_fallar"]};
-const REGLAS = {clasico: "Clásico", solo_ranas: "Solo ranas", solo_botellas: "Solo botellas", solo_jugadas: "Solo jugadas", sin_fallar: "Sin fallar"};
-function retoDe(d) {          // (igual que RetoDiario.reto en el juego)
-  const u = Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100, 12) / 1000;
-  const r = SEMANA_RETO[new Date(u * 1000).getUTCDay()];
-  const j = r[0] || (Math.floor(u / 604800) % 2 === 0 ? "rana" : "bolirana");
-  return {juego: j, regla: r[1], texto: `${nombreJuego(j)} · ${REGLAS[r[1]]}`};
+// Lo que se puede jugar en el Torneo Diario (las mismas claves de RetoDiario.OPCIONES en el juego)
+const OPC_DIARIO = {rana: ["rana", "clasico"], bolirana: ["bolirana", "clasico"], tejo: ["tejo", "clasico"], rana_loca: ["rana", "loca"], bolirana_loca: ["bolirana", "loca"], tejo_mechas: ["tejo", "loca"], feria: ["rana", "feria"]};
+const NOM_DIARIO = {rana: "Rana Clásico", bolirana: "Bolirana Clásico", tejo: "Tejo Clásico", rana_loca: "Rana Loca", bolirana_loca: "Bolirana Loca", tejo_mechas: "Tejo de Mechas", feria: "Feria RABOTE (3 juegos)"};
+const LOCO_DE = {rana: "rana_loca", bolirana: "bolirana_loca", tejo: "tejo_mechas"};
+const SIEMPRE = {1: "rana", 2: "bolirana", 3: "tejo", 4: "rana_loca", 5: "bolirana_loca", 6: "tejo_mechas", 0: "feria"};
+const DIAS_L = {1: "Lunes", 2: "Martes", 3: "Miércoles", 4: "Jueves", 5: "Viernes", 6: "Sábado", 0: "Domingo"};
+let DIARIO = {}, MODOS_V = {};          // config/diario y config/modos, como están guardados
+const dsDe = d => new Date(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100, 12)).getUTCDay();
+const fechaL = d => `${DIAS_L[dsDe(d)].toLowerCase()} ${d % 100}/${Math.floor(d / 100) % 100}`;
+function elegidoDe(d, ds = dsDe(d), conFecha = true) {          // (igual que RetoDiario.elegido y reto en el juego)
+  const f = (DIARIO.fechas || {})[d];
+  if (conFecha && OPC_DIARIO[f]) return f;
+  const p = Math.max(0, ...Object.keys(DIARIO.planes || {}).map(Number).filter(k => k <= d));
+  const v = p ? (DIARIO.planes[p] || {})["d" + ds] : "";
+  if (OPC_DIARIO[v]) return v;
+  const s = SIEMPRE[ds];
+  return MODOS_V[s] === false ? OPC_DIARIO[s][0] : s;      // los interruptores de antes (1.0.25)
 }
+const retoDe = d => { const k = elegidoDe(d); return {clave: k, juego: OPC_DIARIO[k][0], texto: NOM_DIARIO[k]}; };
+async function leerDiario() { const [a, b] = await Promise.all([leer("config/diario"), leer("config/modos")]); DIARIO = a || {}; MODOS_V = b || {}; }
 const ordenar = l => l.sort((a, b) => (b.p - a.p) || (a.t - b.t));
 const fmtT = ms => `${(ms / 1000).toFixed(1)} s`;
 
@@ -312,6 +330,7 @@ onAuthStateChanged(auth, async u => {
 // ======================= RESUMEN
 async function cargarResumen() {
   const s = semana(), d = diaId();
+  try { await leerDiario(); } catch (e) { toast("No se pudo leer qué se juega en el Torneo Diario: " + e.message, true); }
   $("k-ids").textContent = `Semana del ${lunesDe(s)} · ${nombreJuego(JUEGOS[((s % 3) + 3) % 3])}`;
   const tareas = [
     contar("perfiles").then(n => $("k-perfiles").textContent = miles(n)),
@@ -580,20 +599,12 @@ const MODOS = [
   ["retas", "🥊", "Retas del barrio", true, "Los jugadores pueden jugar las Retas.", "Las Retas no aparecen."],
   ["torneo_diario", "📅", "Torneo Diario", true, "Hay Torneo Diario con su tabla.", "El Torneo Diario no aparece."],
   ["ligas", "🥇", "Ligas del Torneo Semanal", false, "El Semanal se juega por ligas (Bronce a Leyenda) en grupos de 50.", "El Semanal es una sola tabla para todos (como hoy)."],
-  ["doble_monedas", "💰", "Doble monedas", false, "Todas las partidas dan el doble de monedas. Ideal para un fin de semana especial.", "Las partidas dan las monedas normales."],
-  ["rana_loca", "🐸", "Rana Loca", true, "El jueves el Torneo Diario es la Rana Loca (huecos gigantes que se abren y se cierran). Desde la 1.0.25.", "El jueves se juega Rana Clásico."],
-  ["bolirana_loca", "🎳", "Bolirana Loca", true, "El viernes el Torneo Diario es la Bolirana Loca (huecos que se tapan y la bola brinca). Desde la 1.0.25.", "El viernes se juega Bolirana Clásico."],
-  ["tejo_mechas", "💥", "Tejo de Mechas", true, "El sábado el Torneo Diario es el Tejo de Mechas (mechas por toda la cancha). Desde la 1.0.25.", "El sábado se juega Tejo Clásico."],
-  ["feria", "🎪", "Feria RABOTE", true, "El domingo el Torneo Diario es la Feria: 3 rondas (Rana Loca, Bolirana Loca y Tejo de Mechas). Desde la 1.0.25.", "El domingo se juega Rana Clásico."]];
+  ["doble_monedas", "💰", "Doble monedas", false, "Todas las partidas dan el doble de monedas. Ideal para un fin de semana especial.", "Las partidas dan las monedas normales."]];
 // Los interruptores, por temas (así no queda todo revuelto)
 const BLOQUES = [
   {ico: "🎮", t: "Modos de juego", d: "Lo que los jugadores pueden abrir desde el menú.", k: ["ranked", "aviso_rival", "historia_bogota", "retas"]},
   {ico: "🏆", t: "Torneos", d: "El Torneo Diario y cómo se juega el Torneo Semanal.", k: ["torneo_diario", "ligas"]},
-  {ico: "🎪", t: "Juegos Locos del Diario", d: "De jueves a domingo el Torneo Diario es un juego loco. Si apagas uno, ese día se juega el Clásico. Funciona desde la versión 1.0.25.", semana: true},
   {ico: "🎉", t: "Eventos especiales", d: "Para un fin de semana o una fecha especial.", k: ["doble_monedas"]}];
-const SEMANA_DIARIO = [
-  ["Lun", "🐸", "Rana", null], ["Mar", "🎳", "Bolirana", null], ["Mié", "💥", "Tejo", null],
-  ["Jue", "🐸", "Rana", "rana_loca"], ["Vie", "🎳", "Bolirana", "bolirana_loca"], ["Sáb", "💥", "Tejo", "tejo_mechas"], ["Dom", "🐸", "Rana", "feria"]];
 const TEMAS = {oro: "#ffc83d", verde: "#25d366", rojo: "#ff4d5e", morado: "#a259ff", azul: "#4d8dff"};
 const PLANTILLAS = [
   ["📢 Canal de WhatsApp", {t: "¡Únete al canal de RABOTE!", x: "Entérate primero de los torneos, los lives, los regalos y las novedades.", b: "Unirme", u: "https://www.whatsapp.com/channel/0029VbEVGPJ1Hsq6GUITZk2h", tema: "verde", frec: "dia"}],
@@ -875,6 +886,7 @@ async function cargarControl() {
     $("m-msg").value = m.msg || ""; $("m-estado").innerHTML = m.on ? '<span class="tag no">🛠️ PRENDIDO: nadie puede jugar</span>' : '<span class="tag ok">Apagado: se juega normal</span>';
     const vm = c.version_min || {}; $("vm-and").value = (typeof vm == "object" ? vm.android : vm) || 0; $("vm-ios").value = (typeof vm == "object" ? vm.ios : vm) || 0;
     pintarModos(c.modos || {});
+    DIARIO = c.diario || {}; MODOS_V = c.modos || {}; pintarDiario(!planTocado);
   } catch (e) { toast("No se pudo leer: " + e.message, true); }
 }
 function pintarModos(m) {
@@ -882,18 +894,52 @@ function pintarModos(m) {
   const tarjeta = k => { const [, ic, n, , si, no] = MODOS.find(x => x[0] == k); const on = prendido(k);
     return `<div class="modo ${on ? "on" : ""}"><div class="ico">${ic}</div><div class="tx"><h4>${n}</h4><p>${on ? si : no}</p><span class="est">${on ? "● ENCENDIDO" : "○ APAGADO"}</span></div>
     <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; };
-  const diaHtml = ([dn, ic, j, k]) => { if (!k) return `<div class="dia fijo"><span class="dn">${dn}</span><span class="di">${ic}</span><span class="dt">${j}</span><span class="ds">Clásico · siempre</span></div>`;
-    const on = prendido(k), n = MODOS.find(x => x[0] == k)[2];
-    return `<div class="dia ${on ? "on" : "off"}" title="${on ? MODOS.find(x => x[0] == k)[4] : MODOS.find(x => x[0] == k)[5]}"><span class="dn">${dn}</span><span class="di">${on ? MODOS.find(x => x[0] == k)[1] : ic}</span><span class="dt">${on ? n : j}</span><span class="ds">${on ? "● Loco" : "○ Clásico"}</span>
-    <label class="sw" title="${on ? "Apagar" : "Encender"}"><input type="checkbox" data-modo="${k}" ${on ? "checked" : ""}><span></span></label></div>`; };
   $("modos").innerHTML = BLOQUES.map(b => {
-    const claves = b.semana ? SEMANA_DIARIO.filter(d => d[3]).map(d => d[3]) : b.k;
-    const n = claves.filter(prendido).length;
-    const diarioOff = b.semana && !prendido("torneo_diario");
-    return `<div class="bloque ${diarioOff ? "apagado" : ""}"><div class="bloque-h"><span class="bico">${b.ico}</span><h4>${b.t}</h4><span class="cuenta">${n} de ${claves.length} encendidos</span></div>
-    <p class="bd">${b.d}${diarioOff ? " <b>Ahora el Torneo Diario está apagado.</b>" : ""}</p>
-    ${b.semana ? `<div class="semana">${SEMANA_DIARIO.map(diaHtml).join("")}</div>` : `<div class="lista">${b.k.map(tarjeta).join("")}</div>`}</div>`; }).join("");
+    return `<div class="bloque"><div class="bloque-h"><span class="bico">${b.ico}</span><h4>${b.t}</h4><span class="cuenta">${b.k.filter(prendido).length} de ${b.k.length} encendidos</span></div>
+    <p class="bd">${b.d}</p><div class="lista">${b.k.map(tarjeta).join("")}</div></div>`; }).join("");
 }
+
+// ======================= QUÉ SE JUEGA EN EL TORNEO DIARIO (config/diario, desde la 1.0.27)
+// La semana se guarda como un plan que empieza MAÑANA: hoy no cambia (ya hay puntajes) y los días de antes quedan como fueron.
+let PLAN = {}, planTocado = false;
+const ICO_J = {rana: "🐸", bolirana: "🎳", tejo: "💥"};
+function pintarDiario(nuevo) {
+  const hoy = diaId(), man = diaId(1);
+  if (nuevo) { PLAN = {}; planTocado = false; for (const ds in SIEMPRE) PLAN[ds] = elegidoDe(man, Number(ds), false); }
+  $("dd-hoy").innerHTML = `Hoy, ${fechaL(hoy)}: <b>${retoDe(hoy).texto}</b> · Mañana, ${fechaL(man)}: <b>${retoDe(man).texto}</b>`;
+  $("dd-semana").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(ds => {
+    const k = PLAN[ds], [j, t] = OPC_DIARIO[k];
+    const bt = (v, n) => `<button type="button" class="pil ${t == v ? "on" : ""}" data-dd="${ds}" data-t="${v}" aria-pressed="${t == v}">${n}</button>`;
+    return `<div class="dia ${t == "clasico" ? "off" : "on"}"><span class="dn">${DIAS_L[ds]}</span><span class="di">${t == "feria" ? "🎪" : ICO_J[j]}</span><span class="dt">${NOM_DIARIO[k]}</span>
+    <select data-dj="${ds}" aria-label="Juego del ${DIAS_L[ds].toLowerCase()}" ${t == "feria" ? "disabled" : ""}>${Object.keys(ICO_J).map(x => `<option value="${x}" ${x == j ? "selected" : ""}>${nombreJuego(x)}</option>`).join("")}</select>
+    ${bt("clasico", "Clásico")}${bt("loca", "Loco")}${bt("feria", "Feria")}</div>`; }).join("");
+  $("dd-guardar").disabled = !planTocado;
+  $("dd-estado").textContent = planTocado ? `Tienes cambios sin guardar. Empiezan mañana, ${fechaL(man)}.` : "La semana está guardada.";
+  const fs = Object.entries(DIARIO.fechas || {}).filter(([d, k]) => Number(d) >= hoy && OPC_DIARIO[k]).sort((a, b) => a[0] - b[0]);
+  $("dd-fechas").innerHTML = fs.length ? "<tr><th>Fecha</th><th>Se juega</th><th></th></tr>" + fs.map(([d, k]) => `<tr><td>${fechaL(Number(d))}</td><td>${NOM_DIARIO[k]}</td><td>${Number(d) > hoy ? `<button class="btn r mini" data-dd-q="${Number(d)}">Quitar</button>` : "Hoy (ya empezó)"}</td></tr>`).join("") : "<tr><td class='muted'>No hay fechas especiales.</td></tr>";
+}
+const claveDe = (j, t) => t == "feria" ? "feria" : t == "loca" ? LOCO_DE[j] : j;
+$("dd-semana").onclick = e => { const b = e.target.closest("[data-dd]"); if (!b) return; const ds = b.dataset.dd; PLAN[ds] = claveDe(OPC_DIARIO[PLAN[ds]][0], b.dataset.t); planTocado = true; pintarDiario(); };
+$("dd-semana").onchange = e => { const ds = e.target.dataset.dj; if (ds === undefined) return; PLAN[ds] = claveDe(e.target.value, OPC_DIARIO[PLAN[ds]][1]); planTocado = true; pintarDiario(); };
+$("dd-guardar").onclick = async () => {
+  const man = diaId(1);
+  if (!confirm(`¿Guardar esta semana para todos los jugadores?\n\n${[1, 2, 3, 4, 5, 6, 0].map(ds => `${DIAS_L[ds]}: ${NOM_DIARIO[PLAN[ds]]}`).join("\n")}\n\nEmpieza mañana, ${fechaL(man)}. El torneo de hoy no cambia.`)) return;
+  const plan = {}; for (const ds in PLAN) plan["d" + ds] = PLAN[ds];
+  try { await escribir("config/diario/planes/" + man, plan); await leerDiario(); pintarDiario(true); toast("Semana guardada: empieza mañana"); } catch (e) { toast(e.message, true); }
+};
+$("dd-f-guardar").onclick = async () => {
+  const d = Number($("dd-f").value.replace(/-/g, "")), k = $("dd-k").value;
+  if (!d) return toast("Escoge la fecha", true);
+  if (d <= diaId()) return toast("Escoge una fecha desde mañana: el torneo de hoy ya empezó", true);
+  try { await escribir("config/diario/fechas/" + d, k); await leerDiario(); pintarDiario(!planTocado); toast(`Listo: el ${fechaL(d)} se juega ${NOM_DIARIO[k]}`); } catch (e) { toast(e.message, true); }
+};
+$("dd-fechas").onclick = async e => {
+  const b = e.target.closest("[data-dd-q]"); if (!b) return; const d = Number(b.dataset.ddQ);
+  if (d <= diaId()) return toast("Ese torneo ya empezó", true);
+  if (!confirm(`¿Quitar la fecha especial del ${fechaL(d)}? Ese día se juega lo de la semana.`)) return;
+  try { await borrar("config/diario/fechas/" + d); await leerDiario(); pintarDiario(!planTocado); toast("Quitada"); } catch (er) { toast(er.message, true); }
+};
+$("dd-k").innerHTML = Object.entries(NOM_DIARIO).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
 $("w-guardar").onclick = async () => {
   const d = {on: $("w-on").checked, actual: Math.max(0, parseInt($("w-actual").value) || 0), meta: Math.max(1, parseInt($("w-meta").value) || 200), premio: $("w-premio").value.trim().slice(0, 90), ultimo: $("w-ultimo").value.trim().slice(0, 120), cada: Math.max(1, Math.min(60, parseInt($("w-cada").value) || 4))};
   try { await escribir("config/canal", d); toast(d.actual >= d.meta ? "🎉 ¡Llegaron a la meta! La tarjeta ya no sale" : "Guardado"); } catch (e) { toast(e.message, true); }
