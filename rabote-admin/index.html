@@ -53,6 +53,14 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--v)}
 .dia{background:var(--p2);border:2px solid var(--b);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:150px;transition:border-color .2s}
 .dia .dn{font-size:12px;font-weight:900;letter-spacing:.08em;color:var(--s);text-transform:uppercase}.dia .di{font-size:28px;line-height:1}.dia .dt{font-weight:800;font-size:14px}.dia .ds{font-size:11px;color:var(--s)}
 .dia.fijo{border-style:dashed;opacity:.75}.dia.on{border-color:var(--am);background:linear-gradient(160deg,#3b2a12,var(--p2))}.dia.off{border-color:#4a3d66}
+.cal-h{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.cal-h h3{margin:0;min-width:210px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.cal .cs{text-align:center;color:var(--s);font-size:12px;font-weight:800;padding:4px 0}
+.cal button{background:var(--p2);border:1px solid var(--b);color:var(--s);border-radius:12px;min-height:66px;padding:7px 8px;font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.cal button small{font-size:12px}.cal button b{font-size:19px;line-height:1.1;color:#fff}.cal button i{font-style:normal;font-size:11px;white-space:nowrap}
+.cal button.hay{background:linear-gradient(160deg,#0f5a37,#123a2a);border-color:var(--v);color:#a9f5cc;cursor:pointer}.cal button.mal{background:linear-gradient(160deg,#6a1a28,#3a1220);border-color:var(--r);color:#ffc3ca}
+.cal button.hoy{box-shadow:0 0 0 2px var(--az)}.cal button.sel{box-shadow:0 0 0 3px var(--am)}.cal button.fut{opacity:.4}
+.fils{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}.fils .pil{width:auto;padding:8px 16px}.fils select,.fils input{width:auto;min-width:130px;flex:0 1 auto;padding:8px 10px;font-size:14px}.tabla-c{overflow-x:auto}
+@media(max-width:600px){.cal{gap:4px}.cal button{min-height:58px;padding:5px;border-radius:9px}.cal button b{font-size:16px}.cal button i{font-size:9.5px}.cal-h h3{min-width:170px}}
 .dia select{width:100%;margin:2px 0;padding:7px 6px;font-size:13px}.pil{width:100%;border:1px solid var(--b);background:transparent;color:var(--s);border-radius:99px;padding:7px 4px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.pil.on{background:var(--am);border-color:var(--am);color:#24160a}
 @media(max-width:1100px){.semana{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:600px){.semana{grid-template-columns:repeat(2,1fr)}.bloque > p.bd{margin-left:0}}
@@ -241,7 +249,14 @@ textarea{resize:vertical}
 <section class="sec" id="s-compras"><h1>Compras y reembolsos</h1><div class="sub">Cada compra queda con su jugador y su número de orden. Una vez al día se compara sola con Google Play y los reembolsos salen marcados en rojo, arriba.</div>
 <div class="pend">⏳ El juego empieza a registrar las compras desde la versión <b>1.0.23</b>. Las compras anteriores solo están en Play Console.</div>
 <div class="card" id="re-estado"><span class="muted">Revisión automática de reembolsos: cargando…</span></div>
-<div class="card"><table id="compras"><tr><td class="muted">Cargando…</td></tr></table></div>
+<div class="card"><div class="fils"><span id="c-ver" class="fils" style="margin:0"></span>
+<select id="c-prod" aria-label="Producto"><option value="">Todos los productos</option></select><select id="c-so" aria-label="Celular"><option value="">Android y iPhone</option><option value="android">Android</option><option value="ios">iPhone</option></select>
+<input id="c-q" placeholder="Jugador u orden (todos los meses)" aria-label="Buscar jugador u orden" style="min-width:250px"></div>
+<div class="cal-h"><button class="btn s mini" id="c-ant" aria-label="Mes anterior">←</button><h3 id="c-mes"></h3><button class="btn s mini" id="c-sig" aria-label="Mes siguiente">→</button></div>
+<div class="mini-k" id="c-res"></div><div class="cal" id="c-cal"></div>
+<p class="muted" style="margin:10px 0 0">Toca un día para ver solo ese día. Los valores son <b>aproximados</b>: precio de lista en pesos, antes de la comisión de la tienda. Lo exacto está en Play Console y App Store Connect.</p></div>
+<div class="card"><h3 id="c-tit"></h3><div class="tabla-c"><table id="compras"><tr><td class="muted">Cargando…</td></tr></table></div><button class="btn s" id="c-mas" style="display:none;margin-top:12px">Ver más</button></div>
+<div class="card" id="c-cuentas"></div>
 <div class="card" id="re-sueltos" style="display:none"></div>
 <div class="card" id="q-caja" style="display:none"><h3 id="q-tit">Quitar lo comprado</h3><p class="muted" style="margin:-4px 0 12px">Cuando el jugador abra el juego se le quita esto (sin caja de regalo, solo un aviso corto). Si la compra tiene la marca roja «Reembolso en Google Play», ya está confirmado. Si no, revisa antes en Play Console que sí pidió el reembolso. Si ya gastó las tapas, queda debiéndolas (saldo en negativo) hasta que las pague.</p>
 <div class="row"><div class="f"><label>Tapas a quitar</label><input id="q-tap" type="number" min="0" value="0"></div><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="q-sa"> Quitar Sin anuncios</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="q-pase"> Quitar Pase premium</label></div><br>
@@ -964,32 +979,96 @@ const PRODUCTO = {tapas_50: "50 tapas", tapas_150: "150 tapas", tapas_400: "400 
 let quitando = null;
 const MOTIVO = {0: "Otro motivo", 1: "Se arrepintió", 2: "Dice que no le llegó", 3: "Dice que salió defectuoso", 4: "Compra por accidente", 5: "Fraude", 6: "Fraude amistoso (alguien cercano)", 7: "Contracargo del banco", 8: "El juego no confirmó la compra a tiempo"};
 const QUIEN = {0: "lo pidió el jugador", 1: "lo hiciste tú", 2: "lo hizo Google"};
+const pend = x => x.rd && !x.r;                       // Google Play la devolvió y aún no se le ha quitado
+// Las compras de prueba (compras_prueba): no se borran, solo se separan. Se marca una cuenta entera o una sola compra.
+let COMPRAS = [], PRUEBAS = {}, cMes = null, cDia = 0, cVer = "reales", cTope = 20;
+const esPrueba = x => { const o = (PRUEBAS.ordenes || {})[x.o]; return o === undefined ? !!(PRUEBAS.cuentas || {})[x.uid] : !!o; };
+const msDe = x => typeof x.u == "number" ? x.u : (typeof x.f == "number" ? x.f : 0);
+const diaDe = x => { const d = new Date(msDe(x) - 5 * 3600000); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };      // (Colombia)
+const nomDe = x => x.n || (perfiles?.[x.uid] || {}).n || "Sin nombre";
+const prodDe = x => String(x.p || "").split(",").map(p => PRODUCTO[p] || p).join(" + ") || "—";
+const PRECIO = {tapas_50: 3999, tapas_150: 9999, tapas_400: 21999, tapas_1000: 48999, tapas_2200: 98999, sin_anuncios: 9999, pase_batalla: 14500, paquete_inicio: 4900, cofre_barrio: 4900, combo_lanzamiento: 4500, combo_tienda: 9900};
+const BLACK = {sin_anuncios: 5999, pase_batalla: 9900};                 // del 20 al 30 de noviembre de 2026
+const valorDe = x => { const d = diaDe(x), bl = d >= 20261120 && d <= 20261130; return String(x.p || "").split(",").reduce((t, p) => t + ((bl && BLACK[p]) || PRECIO[p] || 0), 0); };
+const plata = v => "$" + miles(v), corta = v => v >= 1000 ? "$" + miles(Math.round(v / 1000)) + "k" : "$" + v;
+const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const VER = [["reales", "Reales"], ["reembolsos", "Reembolsos"], ["pruebas", "Pruebas"]];
+const pasaVer = (x, v) => v == "pruebas" ? esPrueba(x) : !esPrueba(x) && (v == "reales" || !!(x.rd || x.r));
+function pintarCompras() {
+  const hoy = diaId();
+  if (!cMes) cMes = Math.floor(hoy / 100);
+  const a = Math.floor(cMes / 100), m = cMes % 100, q = $("c-q").value.trim().toLowerCase(), prod = $("c-prod").value, so = $("c-so").value;
+  const prods = [...new Set(COMPRAS.flatMap(x => String(x.p || "").split(",")))].filter(Boolean).sort();
+  $("c-prod").innerHTML = '<option value="">Todos los productos</option>' + prods.map(p => `<option value="${esc(p)}" ${p == prod ? "selected" : ""}>${esc(PRODUCTO[p] || p)}</option>`).join("");
+  const base = COMPRAS.filter(x => (!prod || String(x.p || "").split(",").includes(prod)) && (!so || (x.so == "ios" ? "ios" : "android") == so) && (!q || nomDe(x).toLowerCase().includes(q) || x.o.toLowerCase().includes(q)));
+  const delMes = base.filter(x => Math.floor(diaDe(x) / 100) == cMes);
+  $("c-ver").innerHTML = VER.map(([k, n]) => `<button type="button" class="pil ${k == cVer ? "on" : ""}" data-ver="${k}" aria-pressed="${k == cVer}">${n} (${(q ? base : delMes).filter(x => pasaVer(x, k)).length})</button>`).join("");
+  const l = delMes.filter(x => pasaVer(x, cVer)), pagas = l.filter(x => !x.rd && !x.r), suma = z => z.reduce((t, x) => t + valorDe(x), 0);
+  $("c-mes").textContent = `${MESES[m - 1]} de ${a}`; $("c-sig").disabled = cMes >= Math.floor(hoy / 100);
+  $("c-res").innerHTML = [["Compras del mes", l.length], [cVer == "reembolsos" ? "Valor devuelto (aprox.)" : "Valor del mes (aprox.)", plata(suma(cVer == "reembolsos" ? l : pagas))], ["Jugadores distintos", new Set(l.map(x => x.uid)).size], ["Reembolsadas", l.filter(x => x.rd || x.r).length]].map(([t, v]) => `<div><small>${t}</small><b>${v}</b></div>`).join("");
+  // el calendario (lunes a domingo)
+  const hueco = (new Date(Date.UTC(a, m - 1, 1)).getUTCDay() + 6) % 7, nd = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  let h = ["L", "M", "X", "J", "V", "S", "D"].map(d => `<div class="cs">${d}</div>`).join("") + "<span></span>".repeat(hueco);
+  for (let d = 1; d <= nd; d++) {
+    const id = cMes * 100 + d, z = l.filter(x => diaDe(x) == id), mal = z.some(pend);
+    h += `<button type="button" data-cd="${id}" class="${z.length ? "hay" : ""} ${mal ? "mal" : ""} ${id == hoy ? "hoy" : ""} ${id == cDia ? "sel" : ""} ${id > hoy ? "fut" : ""}" ${z.length ? "" : "disabled"} aria-label="${d}: ${z.length} compras"><small>${d}</small>${z.length ? `<b>${z.length}</b><i>${corta(suma(z))}</i>` : ""}</button>`;
+  }
+  $("c-cal").innerHTML = h;
+  // la lista: el mes, el día tocado, o lo buscado en todos los meses
+  const lista = q ? base.filter(x => pasaVer(x, cVer)) : cDia ? l.filter(x => diaDe(x) == cDia) : l;
+  $("c-tit").innerHTML = (q ? "Resultados en todos los meses" : cDia ? fechaL(cDia).replace(/^./, c => c.toUpperCase()) : `Todo ${MESES[m - 1].toLowerCase()}`) + ` · ${lista.length} compra${lista.length == 1 ? "" : "s"}` + (cDia && !q ? ' <button class="btn s mini" data-cd="0">Ver todo el mes</button>' : "");
+  $("compras").innerHTML = lista.length ? "<tr><th>Fecha</th><th>Jugador</th><th>Compró</th><th>Orden</th><th></th></tr>" + lista.slice(0, cTope).map(x => {
+    const ms = msDe(x), k = COMPRAS.indexOf(x), pr = esPrueba(x), cu = !!(PRUEBAS.cuentas || {})[x.uid];
+    const when = ms ? new Date(ms).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short", timeZone: "America/Bogota"}) : "—";
+    const det = x.rd ? `<br><span class="tag no">⚠️ Reembolso en Google Play</span><br><span class="muted">${new Date(x.rd).toLocaleDateString("es-CO")} · ${esc(MOTIVO[x.rm] || "Motivo sin dato")}${x.rs != null ? " · " + esc(QUIEN[x.rs] || "") : ""}</span>` : "";
+    const bt = pr ? `<button class="btn s mini" data-real="${k}">Es real</button>` : `<button class="btn s mini" data-prueba="${k}">Es prueba</button>${cu ? "" : ` <button class="btn s mini" data-cuenta="${k}">Toda la cuenta es de pruebas</button>`}`;
+    return `<tr${pend(x) && !pr ? ' style="background:rgba(255,90,70,.12)"' : ""}><td>${when}</td><td>${esc(nomDe(x))}<br><span class="muted">${x.so == "ios" ? "iPhone" : "Android"}</span>${pr ? ' <span class="tag pr">Prueba</span>' : ""}</td><td>${esc(prodDe(x))}<br><span class="muted">≈ ${plata(valorDe(x))}</span></td><td style="font-size:12px">${esc(x.o)}${det}</td><td><div style="display:flex;flex-wrap:wrap;gap:6px">${bt}${x.r ? '<span class="tag no">Ya se le quitó</span>' : `<button class="btn r mini" data-quitar-compra="${k}">Quitar lo comprado</button>`}</div></td></tr>`; }).join("")
+    : `<tr><td class='muted'>${COMPRAS.length ? "No hay compras con estos filtros." : "Todavía no hay compras registradas (empiezan con la 1.0.23)."}</td></tr>`;
+  $("c-mas").style.display = lista.length > cTope ? "inline-flex" : "none"; $("c-mas").textContent = `Ver más (faltan ${lista.length - cTope})`;
+  const otros = COMPRAS.filter(x => pend(x) && !esPrueba(x));
+  $("re-ir")?.remove(); if (otros.length) $("re-estado").insertAdjacentHTML("beforeend", ` <button class="btn s mini" id="re-ir" data-ir="${diaDe(otros[0])}">Ver el más reciente</button>`);
+  const cs = Object.entries(PRUEBAS.cuentas || {});
+  $("c-cuentas").innerHTML = `<h3>🧪 Cuentas de pruebas</h3><p class="muted" style="margin:-4px 0 12px">Sus compras no salen en Reales ni suman: quedan en «Pruebas». No se borra nada y el jugador conserva todo.</p>` + (cs.length ? `<table>${cs.map(([u, d]) => `<tr><td>${esc((d && d.n) || u.slice(0, 8))}</td><td>${COMPRAS.filter(x => x.uid == u).length} compras</td><td><button class="btn s mini" data-sacar="${esc(u)}">Ya no es de pruebas</button></td></tr>`).join("")}</table>` : '<p class="muted">Ninguna todavía. Busca una compra tuya y toca «Toda la cuenta es de pruebas».</p>');
+}
+async function marcarPrueba(f, msg) { try { await f(); PRUEBAS = await leer("compras_prueba") || {}; toast(msg); cargarCompras(); } catch (e) { toast("No se pudo: " + e.message, true); } }
+const filtro = () => { cTope = 20; pintarCompras(); };
+const pasarMes = n => { const d = new Date(Date.UTC(Math.floor(cMes / 100), cMes % 100 - 1 + n, 1)); cMes = d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; cDia = 0; filtro(); };
+$("c-ant").onclick = () => pasarMes(-1); $("c-sig").onclick = () => pasarMes(1);
+$("c-prod").onchange = $("c-so").onchange = () => { cDia = 0; filtro(); }; $("c-q").oninput = filtro;
+$("c-ver").onclick = e => { const b = e.target.closest("[data-ver]"); if (b) { cVer = b.dataset.ver; cDia = 0; filtro(); } };
+$("c-cal").onclick = $("c-tit").onclick = e => { const b = e.target.closest("[data-cd]"); if (!b) return; const d = Number(b.dataset.cd); cDia = d == cDia ? 0 : d; $("c-q").value = ""; filtro(); };
+$("c-mas").onclick = () => { cTope += 20; pintarCompras(); };
+$("re-estado").onclick = e => { const b = e.target.closest("[data-ir]"); if (!b) return; $("c-q").value = $("c-prod").value = $("c-so").value = ""; cVer = "reembolsos"; cDia = Number(b.dataset.ir); cMes = Math.floor(cDia / 100); filtro(); };
+$("c-cuentas").onclick = e => { const b = e.target.closest("[data-sacar]"); if (b && confirm("¿Esta cuenta ya no es de pruebas? Sus compras vuelven a contar como reales.")) marcarPrueba(() => borrar("compras_prueba/cuentas/" + b.dataset.sacar), "Sus compras vuelven a Reales"); };
 async function cargarCompras() {
   try {
     const v = await leer("compras") || {};
     if (!perfiles) perfiles = await leer("perfiles").catch(() => ({})) || {};
     // (ojo: cada compra trae su propio campo "u" con la fecha; la cuenta del jugador va aparte, en "uid")
     const l = []; Object.entries(v).forEach(([uid, r]) => Object.entries(r || {}).forEach(([o, d]) => l.push({...d, uid, o})));
-    const pend = x => x.rd && !x.r;                       // Google Play la devolvió y aún no se le ha quitado
     l.sort((a, b) => (pend(b) - pend(a)) || ((b.u || b.f || 0) - (a.u || a.f || 0)));
-    const nPend = l.filter(pend).length;
+    PRUEBAS = await leer("compras_prueba") || {};
+    COMPRAS = l;
+    const nPend = l.filter(x => pend(x) && !esPrueba(x)).length;
     const est = await leer("reembolsos_estado").catch(() => null);
     $("re-estado").innerHTML = (nPend ? `<span class="tag no">⚠️ ${nPend} reembolso${nPend > 1 ? "s" : ""} detectado${nPend > 1 ? "s" : ""} sin quitar</span> ` : '<span class="tag ok">Sin reembolsos pendientes</span> ')
       + (est && est.u ? `<span class="muted">Última revisión automática con Google Play: ${new Date(est.u).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"})}${est.ok === false ? " · ⚠️ falló: " + esc(est.e || "revisa la tarea en GitHub") : ` · ${est.n || 0} devoluciones en los últimos 30 días`}</span>` : '<span class="muted">La revisión automática con Google Play todavía no ha corrido.</span>');
-    $("compras").innerHTML = l.length ? "<tr><th>Fecha</th><th>Jugador</th><th>Compró</th><th>Orden</th><th></th></tr>" + l.map(x => {
-      const ms = typeof x.u == "number" ? x.u : x.f;
-      const when = typeof ms == "number" && ms > 0 ? new Date(ms).toLocaleString("es-CO", {dateStyle: "short", timeStyle: "short"}) : "—";
-      const nombre = x.n || (perfiles[x.uid] || {}).n || "";
-      const det = x.rd ? `<br><span class="tag no">⚠️ Reembolso en Google Play</span><br><span class="muted">${new Date(x.rd).toLocaleDateString("es-CO")} · ${esc(MOTIVO[x.rm] || "Motivo sin dato")}${x.rs != null ? " · " + esc(QUIEN[x.rs] || "") : ""}</span>` : "";
-      return `<tr${pend(x) ? ' style="background:rgba(255,90,70,.12)"' : ""}><td>${when}</td><td>${esc(nombre)}<br><span class="muted">${x.so == "ios" ? "iPhone" : "Android"}</span></td><td>${esc(PRODUCTO[x.p] || x.p)}</td><td style="font-size:12px">${esc(x.o)}${det}</td><td>${x.r ? '<span class="tag no">Ya se le quitó</span>' : `<button class="btn r mini" data-quitar-compra="${esc(x.uid)}|${esc(x.o)}|${esc(x.p)}|${esc(nombre)}">Quitar lo comprado</button>`}</td></tr>`; }).join("") : "<tr><td class='muted'>Todavía no hay compras registradas (empiezan con la 1.0.23).</td></tr>";
+    pintarCompras();
     const su = Object.entries(await leer("reembolsos_sueltos").catch(() => null) || {}).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
     $("re-sueltos").style.display = su.length ? "block" : "none";
     $("re-sueltos").innerHTML = su.length ? `<h3>Reembolsos sin jugador identificado</h3><p class="muted" style="margin:-4px 0 12px">Google Play devolvió estas compras, pero el juego no las tiene registradas (son de antes de la 1.0.23, o el jugador no volvió a abrir el juego). Búscalas por el número de orden en Play Console.</p><table><tr><th>Devuelta el</th><th>Orden</th><th>Motivo</th></tr>` + su.map(([k, d]) => `<tr><td>${d.t ? new Date(d.t).toLocaleDateString("es-CO") : "—"}</td><td style="font-size:12px">${esc(d.o || k)}</td><td>${esc(MOTIVO[d.m] || "Sin dato")}${d.s != null ? " · " + esc(QUIEN[d.s] || "") : ""}</td></tr>`).join("") + "</table>" : "";
   } catch (e) { $("compras").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
 }
 $("compras").onclick = e => {
+  const p = e.target.closest("[data-prueba],[data-real],[data-cuenta]");
+  if (p) {
+    const {prueba, real, cuenta} = p.dataset, x = COMPRAS[prueba ?? real ?? cuenta];
+    if (cuenta !== undefined) { if (confirm(`¿Marcar la cuenta de ${nomDe(x)} como cuenta de pruebas?\n\nTodas sus compras (${COMPRAS.filter(y => y.uid == x.uid).length}), y las que haga después, salen de Reales. No se borra nada.`)) marcarPrueba(() => escribir("compras_prueba/cuentas/" + x.uid, {n: nomDe(x).slice(0, 24), t: Date.now()}), "Cuenta de pruebas: ya no suma"); }
+    else marcarPrueba(() => escribir("compras_prueba/ordenes/" + x.o, prueba !== undefined), prueba !== undefined ? "Pasó a Pruebas" : "Pasó a Reales");
+    return;
+  }
   const b = e.target.closest("[data-quitar-compra]"); if (!b) return;
-  const [uid, orden, prod, n] = b.dataset.quitarCompra.split("|");
+  const x = COMPRAS[b.dataset.quitarCompra], uid = x.uid, orden = x.o, prod = x.p, n = nomDe(x);
   quitando = {uid, orden, prod, n};
   const tapas = {tapas_50: 50, tapas_150: 150, tapas_400: 400, tapas_1000: 1000, tapas_2200: 2200}[prod] || 0;
   $("q-tit").textContent = `Quitar lo comprado · ${n} · ${PRODUCTO[prod] || prod}`;
