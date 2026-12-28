@@ -566,12 +566,33 @@ function prepararCrear() { const d = new Date(Date.now() + 3600000); d.setMinute
 
 // ======================= CÓDIGOS
 let articulos = [];
-fetch("articulos.json").then(r => r.json()).then(l => {
-  articulos = l; const tipos = {argolla: "Argollas", bola: "Bolas", tejo: "Tejos", estela: "Estelas", pista: "Pistas", marco: "Marcos", titulo: "Títulos", pieza: "Personaje", mesa_rana: "Mesas de Rana", mesa_bolirana: "Mesas de Bolirana"};
-  const grupos = {}; l.forEach(a => (grupos[a.t] = grupos[a.t] || []).push(a));
-  Object.entries(grupos).forEach(([t, g]) => { const og = document.createElement("optgroup"); og.label = tipos[t] || t; g.forEach(a => { const o = document.createElement("option"); o.value = a.id; o.textContent = a.n; og.appendChild(o); }); for (const id of ["c-item", "g-item", "t-item", "q-items"]) $(id).appendChild(og.cloneNode(true)); });
+const RAR = {Legendaria: ["🟡", "#ffc83d"], "Exclusiva de Jefe": ["🔴", "#ff4f7b"], "Épica": ["🟣", "#b46bff"], Rara: ["🔵", "#4fa3ff"], "Común": ["⚪", "#b8c0cc"]};      // (los mismos colores del juego)
+const TIPOS_ART = {argolla: "Argollas", bola: "Bolas", tejo: "Tejos", estela: "Estelas", pista: "Pistas", marco: "Marcos", titulo: "Títulos", pieza: "Personaje", mesa_rana: "Mesas de Rana", mesa_bolirana: "Mesas de Bolirana", mesa_tejo: "Canchas de Tejo"};
+const rarezaT = a => a.r + (a.e ? " evolutiva" : "");
+const tagRar = id => { const a = articulos.find(x => x.id == id); if (!a) return ""; const c = RAR[a.r][1]; return `<span class="tag" style="background:${c}22;color:${c};border:1px solid ${c}">${rarezaT(a)}</span>`; };
+// Llena una lista de artículos: por tipo y, dentro de cada tipo, de la rareza más alta a la más baja
+function llenarArt(sel, rareza = "") {
+  const antes = sel.value; sel.querySelectorAll("optgroup").forEach(x => x.remove());
+  const grupos = {}; articulos.filter(a => !rareza || a.r == rareza).forEach(a => (grupos[a.t] = grupos[a.t] || []).push(a));
+  Object.entries(grupos).forEach(([t, g]) => { const og = document.createElement("optgroup"); og.label = TIPOS_ART[t] || t; g.forEach(a => { const o = document.createElement("option"); o.value = a.id; o.textContent = `${RAR[a.r][0]} ${a.n} · ${rarezaT(a)}`; og.appendChild(o); }); sel.appendChild(og); });
+  if (!sel.multiple) { sel.value = antes; if (sel.selectedIndex < 0) sel.selectedIndex = 0; }
+}
+fetch("articulos.json?v=27b").then(r => r.json()).then(l => {
+  articulos = l;
+  llenarArt($("q-items"));
+  for (const id of ["c-item", "g-item", "t-item"]) {
+    const sel = $(id), fil = document.createElement("select"), info = document.createElement("div");
+    fil.id = id + "-rar"; fil.setAttribute("aria-label", "Filtrar por rareza"); fil.style.marginBottom = "8px";
+    fil.innerHTML = '<option value="">Todas las rarezas</option>' + Object.keys(RAR).map(k => `<option value="${k}">${RAR[k][0]} ${k} (${l.filter(a => a.r == k).length})</option>`).join("");
+    info.id = id + "-info"; info.style.marginTop = "8px"; info.style.minHeight = "26px";
+    const pinta = () => { const a = articulos.find(x => x.id == sel.value); info.innerHTML = a ? tagRar(a.id) + (a.v ? ` <span class="muted">Nuevo de la 1.0.${a.v}: quien tenga una versión anterior no lo recibe.</span>` : "") : ""; };
+    sel.before(fil); sel.after(info); sel.closest(".row").style.alignItems = "flex-start";
+    fil.onchange = () => { llenarArt(sel, fil.value); pinta(); }; sel.addEventListener("change", pinta);
+    llenarArt(sel); pinta();
+  }
 });
 const nombreArt = id => (articulos.find(a => a.id == id) || {}).n || id;
+const nombreRar = id => { const a = articulos.find(x => x.id == id); return a ? `${RAR[a.r][0]} ${a.n} [${rarezaT(a)}]` : id; };
 const codigoAzar = () => { const L = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "RB"; for (let i = 0; i < 6; i++) s += L[Math.floor(Math.random() * L.length)]; return s; };
 $("crear-codigo").onclick = async () => {
   let c = $("c-cod").value.toUpperCase().replace(/[^A-Z0-9]/g, "") || codigoAzar();
@@ -594,7 +615,7 @@ async function cargarCodigos() {
     const v = await leer("codigos") || {};
     const l = Object.entries(v).sort((a, b) => (b[1].creado || 0) - (a[1].creado || 0));
     const usados = await Promise.all(l.map(([c]) => contar("canjes/" + c).catch(() => 0)));
-    const premio = d => [d.monedas ? miles(d.monedas) + " monedas" : "", d.tapas ? d.tapas + " tapas" : "", d.item ? nombreArt(d.item) : "", d.sin_anuncios ? "Sin anuncios" : "", d.pase ? "Pase premium" : ""].filter(Boolean).join(" + ");
+    const premio = d => [d.monedas ? miles(d.monedas) + " monedas" : "", d.tapas ? d.tapas + " tapas" : "", d.item ? nombreRar(d.item) : "", d.sin_anuncios ? "Sin anuncios" : "", d.pase ? "Pase premium" : ""].filter(Boolean).join(" + ");
     $("codigos").innerHTML = l.length ? "<tr><th>Código</th><th>Premio</th><th>Usados</th><th>Vence</th><th></th></tr>" + l.map(([c, d], i) =>
       `<tr><td><b>${esc(c)}</b></td><td>${esc(premio(d))}</td><td>${usados[i]}${d.max ? " / " + d.max : ""}</td><td>${esc(d.vence || "—")}</td><td><button class="btn r mini" data-borrar="${esc(c)}">Borrar</button></td></tr>`).join("") : "<tr><td class='muted'>No hay códigos.</td></tr>";
   } catch (e) { $("codigos").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
@@ -810,7 +831,7 @@ async function buscarRegalo() {
 }
 $("g-buscar").onclick = buscarRegalo; $("g-q").onkeydown = e => { if (e.key === "Enter") buscarRegalo(); };
 $("g-res").onclick = e => { const b = e.target.closest("[data-elegir]"); if (b) { elegidos[b.dataset.elegir] = b.dataset.n; pintarElegidos(); } };
-function premioTexto(d) { return [d.monedas ? miles(d.monedas) + " monedas" : "", d.tapas ? d.tapas + " tapas" : "", d.item ? nombreArt(d.item) + (d.dias ? ` (${d.dias} días)` : "") : "", d.sin_anuncios ? "Sin anuncios" : "", d.pase ? "Pase premium" : ""].filter(Boolean).join(" + "); }
+function premioTexto(d) { return [d.monedas ? miles(d.monedas) + " monedas" : "", d.tapas ? d.tapas + " tapas" : "", d.item ? nombreRar(d.item) + (d.dias ? ` (${d.dias} días)` : "") : "", d.sin_anuncios ? "Sin anuncios" : "", d.pase ? "Pase premium" : ""].filter(Boolean).join(" + "); }
 $("g-mandar").onclick = async () => {
   const d = {msg: $("g-msg").value.trim().slice(0, 70), monedas: Math.max(0, Math.min(100000, parseInt($("g-mon").value) || 0)), tapas: Math.max(0, Math.min(1000, parseInt($("g-tap").value) || 0)), creado: Date.now()};
   if ($("g-item").value) { d.item = $("g-item").value; d.dias = parseInt($("g-dias").value) || 0; }
@@ -883,7 +904,7 @@ async function cargarTienda() {
   try {
     const v = await leer("config/tienda") || {}, h = hoyCol();
     const l = Object.entries(v);
-    $("t-lista").innerHTML = l.length ? "<tr><th>Artículo</th><th>Precio</th><th>Descuento</th><th>Fechas</th><th></th></tr>" + l.map(([k, d]) => `<tr><td>${esc(nombreArt(k))}</td><td>${d.p ? miles(d.p) + " monedas" : "El de siempre"}</td><td>${d.desc ? d.desc + "%" : "—"}</td><td>${esc(d.d || "")}${d.h ? " al " + esc(d.h) : ""} ${(!d.h || d.h >= h) && (!d.d || d.d <= h) ? '<span class="tag ok">Activa</span>' : '<span class="tag no">Inactiva</span>'}</td><td><button class="btn r mini" data-borrar-t="${esc(k)}">Quitar</button></td></tr>`).join("") : "<tr><td class='muted'>No hay ventas programadas.</td></tr>";
+    $("t-lista").innerHTML = l.length ? "<tr><th>Artículo</th><th>Precio</th><th>Descuento</th><th>Fechas</th><th></th></tr>" + l.map(([k, d]) => `<tr><td>${esc(nombreArt(k))} ${tagRar(k)}</td><td>${d.p ? miles(d.p) + " monedas" : "El de siempre"}</td><td>${d.desc ? d.desc + "%" : "—"}</td><td>${esc(d.d || "")}${d.h ? " al " + esc(d.h) : ""} ${(!d.h || d.h >= h) && (!d.d || d.d <= h) ? '<span class="tag ok">Activa</span>' : '<span class="tag no">Inactiva</span>'}</td><td><button class="btn r mini" data-borrar-t="${esc(k)}">Quitar</button></td></tr>`).join("") : "<tr><td class='muted'>No hay ventas programadas.</td></tr>";
   } catch (e) { $("t-lista").innerHTML = `<tr><td class='muted'>${esc(e.message)}</td></tr>`; }
 }
 $("t-lista").onclick = async e => { const b = e.target.closest("[data-borrar-t]"); if (!b || !confirm("¿Quitar esta venta? El artículo vuelve a como estaba.")) return; await borrar("config/tienda/" + b.dataset.borrarT); toast("Quitada"); cargarTienda(); };
