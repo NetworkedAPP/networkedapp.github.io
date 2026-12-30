@@ -2,5 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://networkedapp.github.io/</loc></url>
   <url><loc>https://networkedapp.github.io/rabote/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://networkedapp.github.io/cerebrorank/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://networkedapp.github.io/privacidad.html</loc></url>
 </urlset>
